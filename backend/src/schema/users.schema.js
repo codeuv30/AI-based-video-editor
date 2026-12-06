@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, "Password is required"]
     }
-});
+}, { timestamps: true });
 
 userSchema.pre("save", async function (next) {
     this.set("password", await argon2.hash(this.password));

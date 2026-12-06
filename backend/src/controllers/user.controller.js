@@ -139,3 +139,11 @@ export const loginUser = async (req, res) => {
       .json({ success: false, message: "Internal server error" });
   }
 };
+
+export const getMe = async (req, res) => {
+    return res.status(200).json({
+        success: true,
+        message: "User fetched successfully",
+        user: req.user,
+    });
+}
