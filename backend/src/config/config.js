@@ -12,10 +12,15 @@ if(!process.env.REDIS_HOST || !process.env.REDIS_PORT || !process.env.REDIS_PASS
     throw new Error("REDIS configuration is not fully defined in the environment variables.");
 }
 
+if(!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not defined in the environment variables.");
+}
+
 const CONFIG = {
     PORT: process.env.PORT,
     MONGO_URI: process.env.MONGO_URI,
-    REDIS: { host: process.env.REDIS_HOST, port: process.env.REDIS_PORT, password: process.env.REDIS_PASSWORD }
+    REDIS: { host: process.env.REDIS_HOST, port: process.env.REDIS_PORT, password: process.env.REDIS_PASSWORD },
+    JWT_SECRET: process.env.JWT_SECRET
 };
 
 export default CONFIG;
