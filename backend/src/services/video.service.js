@@ -17,7 +17,7 @@ export const uploadVideoService = async (file) => {
 
     await fs.unlink(path.resolve(file.path));
 
-    return result.url;
+    return result.secure_url;
   } catch (error) {
     console.log("An error occured while upload video to cloudinary: ", error);
     throw new Error("An error occured while uploading the video.");
