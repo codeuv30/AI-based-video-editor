@@ -16,11 +16,26 @@ if(!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not defined in the environment variables.");
 }
 
+if(!process.env.CLOUDINARY_CLOUD_NAME) {
+    throw new Error("CLOUDINARY_CLOUD_NAME is not defined in the environment variables.");
+}
+
+if(!process.env.CLOUDINARY_API_KEY) {
+    throw new Error("CLOUDINARY_CLOUD_NAME is not defined in the environment variables.");
+}
+
+if(!process.env.CLOUDINARY_API_SECRET) {
+    throw new Error("CLOUDINARY_CLOUD_NAME is not defined in the environment variables.");
+}
+
 const CONFIG = {
     PORT: process.env.PORT,
     MONGO_URI: process.env.MONGO_URI,
     REDIS: { host: process.env.REDIS_HOST, port: process.env.REDIS_PORT, password: process.env.REDIS_PASSWORD },
-    JWT_SECRET: process.env.JWT_SECRET
+    JWT_SECRET: process.env.JWT_SECRET,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 };
 
 export default CONFIG;

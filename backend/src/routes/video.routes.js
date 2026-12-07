@@ -6,6 +6,8 @@ import {
   getVideoStatus,
   uploadVideo,
 } from "../controllers/video.controller.js";
+import { authenticateUser } from "../middlewares/user.middlewares.js";
+import { uploadVideoMiddleware } from "../middlewares/video.middlewares.js";
 
 const router = Router();
 
@@ -16,7 +18,7 @@ const router = Router();
  * @body {FormData} video - The video file to upload.
  * @returns {Object} Uploaded video details and video ID.
  */
-router.post("/upload", uploadVideo);
+router.post("/upload", authenticateUser, uploadVideoMiddleware, uploadVideo);
 
 /**
  * Analyze the uploaded video using AI.
