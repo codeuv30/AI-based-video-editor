@@ -1,24 +1,115 @@
-import React from 'react';
-import { motion } from 'motion/react';
+
+import React from "react";
+import { motion } from "motion/react";
 
 const Footer = () => (
   <motion.footer
     className="footer"
-    initial={{ opacity: 0, y: 14 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.7 }}
-    transition={{ duration: 0.5 }}
+    initial={{
+      opacity: 0,
+      y: 35,
+      filter: "blur(6px)",
+    }}
+    whileInView={{
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+    }}
+    viewport={{
+      once: true,
+      amount: 0.3,
+    }}
+    transition={{
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+    }}
   >
-    <div className="footer__brand">
-      <span className="footer__logo">FRAME</span>
-      <span className="footer__tagline">Precision AI Video Editing</span>
-    </div>
-    <nav className="footer__links">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#new-project">New Project</a>
-      <a href="#signin">Sign in</a>
-      <a href="#start">Create Account</a>
-    </nav>
+    {/* Brand */}
+    <motion.div
+      className="footer__brand"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: 0.15 },
+        },
+      }}
+    >
+      <motion.span
+        className="footer__logo"
+        variants={{
+          hidden: { opacity: 0, y: 12 },
+          visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.55 },
+          },
+        }}
+        whileHover={{ letterSpacing: "0.12em" }}
+      >
+        FRAME
+      </motion.span>
+
+      <motion.span
+        className="footer__tagline"
+        variants={{
+          hidden: { opacity: 0, y: 10 },
+          visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.55 },
+          },
+        }}
+      >
+        Precision AI Video Editing
+      </motion.span>
+    </motion.div>
+
+    {/* Footer Links */}
+    <motion.nav
+      className="footer__links"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.1,
+            delayChildren: 0.2,
+          },
+        },
+      }}
+    >
+      {[
+        { label: "Dashboard", href: "#dashboard" },
+        { label: "New Project", href: "#new-project" },
+        { label: "Sign in", href: "#signin" },
+        { label: "Create Account", href: "#start" },
+      ].map((link) => (
+        <motion.a
+          key={link.href}
+          href={link.href}
+          variants={{
+            hidden: { opacity: 0, y: 12 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.5 },
+            },
+          }}
+          whileHover={{
+            y: -3,
+            transition: { duration: 0.2 },
+          }}
+          whileTap={{ scale: 0.96 }}
+        >
+          {link.label}
+        </motion.a>
+      ))}
+    </motion.nav>
   </motion.footer>
 );
 
