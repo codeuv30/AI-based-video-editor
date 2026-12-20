@@ -86,8 +86,8 @@ const Footer = () => (
       {[
         { label: "Dashboard", href: "#dashboard" },
         { label: "New Project", href: "#new-project" },
-        { label: "Sign in", href: "#signin" },
-        { label: "Create Account", href: "#start" },
+        { label: "Sign in", href: "/login" },
+        { label: "Create Account", href: "/register" },
       ].map((link) => (
         <motion.a
           key={link.href}

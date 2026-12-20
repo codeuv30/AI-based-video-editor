@@ -35,50 +35,53 @@ const Navbar = () => {
     },
   };
 
-  
-useEffect(() => {
-  const sections = navLinks
-    .map((link) => document.querySelector(link.href))
-    .filter(Boolean);
-
-  const updateActiveSection = () => {
-    // Always activate Editor at the very top.
-    if (window.scrollY < 50) {
-      setActiveSection("#editor");
+  useEffect(() => {
+    if (window.location.pathname !== "/") {
+      setActiveSection("");
       return;
     }
+    
+    const sections = navLinks
+      .map((link) => document.querySelector(link.href))
+      .filter(Boolean);
 
-    const activationPoint = window.innerHeight * 0.35;
-
-    let active = sections[0];
-
-    for (const section of sections) {
-      const rect = section.getBoundingClientRect();
-
-      if (rect.top <= activationPoint) {
-        active = section;
-      } else {
-        break;
+    const updateActiveSection = () => {
+      // Always activate Editor at the very top.
+      if (window.scrollY < 50) {
+        setActiveSection("#editor");
+        return;
       }
-    }
 
-    setActiveSection(`#${active.id}`);
-  };
+      const activationPoint = window.innerHeight * 0.35;
 
-  updateActiveSection();
+      let active = sections[0];
 
-  window.addEventListener("scroll", updateActiveSection, {
-    passive: true,
-  });
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
 
-  window.addEventListener("resize", updateActiveSection);
+        if (rect.top <= activationPoint) {
+          active = section;
+        } else {
+          break;
+        }
+      }
 
-  return () => {
-    window.removeEventListener("scroll", updateActiveSection);
-    window.removeEventListener("resize", updateActiveSection);
-  };
-}, []);
+      setActiveSection(`#${active.id}`);
+    };
 
+    updateActiveSection();
+
+    window.addEventListener("scroll", updateActiveSection, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, []);
 
   return (
     <motion.header
@@ -147,16 +150,16 @@ useEffect(() => {
         transition={{ delay: 0.45, duration: 0.55 }}
       >
         <motion.a
-          href="#signin"
+          href="/login"
           className="btn btn--ghost"
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
         >
-          Sign in
+          Login
         </motion.a>
 
         <motion.a
-          href="#start"
+          href="/register"
           className="btn btn--primary"
           whileHover={{
             y: -3,
@@ -221,17 +224,17 @@ useEffect(() => {
             ))}
 
             <motion.a
-              href="#signin"
+              href="/login"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.25 }}
               onClick={() => setOpen(false)}
             >
-              Sign in
+              Login
             </motion.a>
 
             <motion.a
-              href="#start"
+              href="/register"
               className="btn btn--primary"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

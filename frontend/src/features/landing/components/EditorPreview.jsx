@@ -99,7 +99,7 @@ const EditorPreview = () => {
           }}
         >
           <motion.a
-            href="#start"
+            href="/register"
             className="editing-preview-button-1"
             whileHover={{
               y: -5,
