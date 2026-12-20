@@ -5,6 +5,8 @@ import { RouterProvider } from "react-router";
 import { routes } from "./app.routes";
 import { useEffect } from "react";
 import { ReactLenis } from "lenis/react";
+import { Provider } from "react-redux";
+import { store } from "./app.store";
 
 function App() {
   useEffect(() => {
@@ -13,13 +15,15 @@ function App() {
   }, []);
 
   return (
-    <ReactLenis root options={{ lerp: 0.1 }}>
-      <ColorContextProvider>
-        <MotionConfig reducedMotion="user">
-          <RouterProvider router={routes} />
-        </MotionConfig>
-      </ColorContextProvider>
-    </ReactLenis>
+    <Provider store={store}>
+      <ReactLenis root options={{ lerp: 0.1 }}>
+        <ColorContextProvider>
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={routes} />
+          </MotionConfig>
+        </ColorContextProvider>
+      </ReactLenis>
+    </Provider>
   );
 }
 
