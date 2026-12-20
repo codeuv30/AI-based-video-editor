@@ -1,15 +1,16 @@
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 const navLinks = [
-  { label: "Workflow", href: "#workflow" },
   { label: "Timeline Editor", href: "#editor" },
+  { label: "Workflow", href: "#workflow" },
+  { label: "Features", href: "#features" },
   { label: "Pricing", href: "#pricing" },
 ];
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("#editor");
 
   const menuVariants = {
     hidden: {
@@ -33,6 +34,51 @@ const Navbar = () => {
       transition: { duration: 0.4 },
     },
   };
+
+  
+useEffect(() => {
+  const sections = navLinks
+    .map((link) => document.querySelector(link.href))
+    .filter(Boolean);
+
+  const updateActiveSection = () => {
+    // Always activate Editor at the very top.
+    if (window.scrollY < 50) {
+      setActiveSection("#editor");
+      return;
+    }
+
+    const activationPoint = window.innerHeight * 0.35;
+
+    let active = sections[0];
+
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+
+      if (rect.top <= activationPoint) {
+        active = section;
+      } else {
+        break;
+      }
+    }
+
+    setActiveSection(`#${active.id}`);
+  };
+
+  updateActiveSection();
+
+  window.addEventListener("scroll", updateActiveSection, {
+    passive: true,
+  });
+
+  window.addEventListener("resize", updateActiveSection);
+
+  return () => {
+    window.removeEventListener("scroll", updateActiveSection);
+    window.removeEventListener("resize", updateActiveSection);
+  };
+}, []);
+
 
   return (
     <motion.header
@@ -73,7 +119,7 @@ const Navbar = () => {
 
       {/* Desktop Navigation */}
       <motion.nav
-        className={`navbar__links ${open ? "is-open" : ""}`}
+        className="navbar__links"
         initial="hidden"
         animate="visible"
         variants={menuVariants}
@@ -82,6 +128,7 @@ const Navbar = () => {
           <motion.a
             key={link.href}
             href={link.href}
+            className={activeSection === link.href ? "active" : ""}
             variants={linkVariants}
             onClick={() => setOpen(false)}
             whileHover={{ y: -2 }}
@@ -131,11 +178,7 @@ const Navbar = () => {
         whileTap={{ scale: 0.9 }}
       >
         <motion.span
-          animate={
-            open
-              ? { rotate: 45, y: 7 }
-              : { rotate: 0, y: 0 }
-          }
+          animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
         />
         <motion.span
           animate={{
@@ -144,11 +187,7 @@ const Navbar = () => {
           }}
         />
         <motion.span
-          animate={
-            open
-              ? { rotate: -45, y: -7 }
-              : { rotate: 0, y: 0 }
-          }
+          animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
         />
       </motion.button>
 

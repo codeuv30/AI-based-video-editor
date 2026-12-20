@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 
 const Hero = () => (
   <motion.section
+    id="#hero"
     className="hero"
     initial="hidden"
     animate="visible"

@@ -16,7 +16,7 @@ const decisions = [
 
 const EditorPreview = () => {
   return (
-    <motion.div
+  <motion.div
       initial="hidden"
       animate="visible"
       variants={{
@@ -144,7 +144,7 @@ const EditorPreview = () => {
       </div>
 
       <div className="right">
-        <img src="/public/images/EditorPreview.webp" alt="" />
+        <img src="/images/EditorPreview.webp" alt="" />
       </div>
     </motion.div>
   );

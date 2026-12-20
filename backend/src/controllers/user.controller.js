@@ -27,6 +27,16 @@ export const registerUser = async (req, res) => {
 
     const userConfig = result.data;
 
+    const isUserAlreadyExist = await userModel.findOne({ $or: [{username: userConfig.username}, {email: userConfig.email}] });
+
+    if(isUserAlreadyExist) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: { common: "Username or Email already taken." }
+      });
+    }
+
     const user = await userModel.create(userConfig);
 
     const token = jwt.sign(
