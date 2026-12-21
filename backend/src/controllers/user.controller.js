@@ -91,8 +91,8 @@ export const loginUser = async (req, res) => {
 
     const isUser = await userModel.findOne({
       $or: [
-        { email: result.data["username" || "email"] },
-        { username: result.data["username" || "email"] },
+        { email: result.data.emailOrUsername },
+        { username: result.data.emailOrUsername },
       ],
     });
 

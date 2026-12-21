@@ -1,3 +1,4 @@
+
 import z from "zod";
 
 const usernameSchema = z
@@ -40,16 +41,16 @@ export const registerValidator = z.object({
 });
 
 export const loginUserValidator = z.object({
-  ["username" || "email"]: z
+  emailOrUsername: z
     .string()
     .trim()
+    .transform((value) =>
+      value.includes("@") ? value.toLowerCase() : value,
+    )
     .refine(
-      (value) => {
-        const isEmail = emailSchema.safeParse(value).success;
-        const isUsername = usernameSchema.safeParse(value).success;
-
-        return isEmail || isUsername;
-      },
+      (value) =>
+        emailSchema.safeParse(value).success ||
+        usernameSchema.safeParse(value).success,
       {
         message: "Enter a valid email address or username",
       },
