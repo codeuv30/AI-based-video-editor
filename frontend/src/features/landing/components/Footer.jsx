@@ -1,6 +1,9 @@
 
 import React from "react";
 import { motion } from "motion/react";
+import { Link } from "react-router";
+
+const MotionLink = motion(Link);
 
 const Footer = () => (
   <motion.footer
@@ -37,7 +40,8 @@ const Footer = () => (
         },
       }}
     >
-      <motion.span
+      <MotionLink
+        to="/"
         className="footer__logo"
         variants={{
           hidden: { opacity: 0, y: 12 },
@@ -50,7 +54,7 @@ const Footer = () => (
         whileHover={{ letterSpacing: "0.12em" }}
       >
         FRAME
-      </motion.span>
+      </MotionLink>
 
       <motion.span
         className="footer__tagline"
@@ -84,14 +88,14 @@ const Footer = () => (
       }}
     >
       {[
-        { label: "Dashboard", href: "#dashboard" },
-        { label: "New Project", href: "#new-project" },
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "New Project", href: "/dashboard/new-project" },
         { label: "Sign in", href: "/login" },
         { label: "Create Account", href: "/register" },
       ].map((link) => (
-        <motion.a
+        <MotionLink
           key={link.href}
-          href={link.href}
+          to={link.href}
           variants={{
             hidden: { opacity: 0, y: 12 },
             visible: {
@@ -107,7 +111,7 @@ const Footer = () => (
           whileTap={{ scale: 0.96 }}
         >
           {link.label}
-        </motion.a>
+        </MotionLink>
       ))}
     </motion.nav>
   </motion.footer>

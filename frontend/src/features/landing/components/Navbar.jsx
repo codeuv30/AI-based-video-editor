@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { Link, useLocation, useNavigate } from "react-router";
+
+const MotionLink = motion(Link);
 
 const navLinks = [
   { label: "Timeline Editor", href: "#editor" },
@@ -12,61 +15,57 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("#editor");
 
-  const menuVariants = {
-    hidden: {
-      opacity: 0,
-      y: -12,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const linkVariants = {
-    hidden: { opacity: 0, y: -10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.4 },
-    },
-  };
-
+  // Scroll to a section after navigation or when the URL hash changes.
   useEffect(() => {
-    if (window.location.pathname !== "/") {
+    if (location.pathname !== "/") {
       setActiveSection("");
       return;
     }
-    
+
+    if (!location.hash) return;
+
+    const hash = location.hash;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash.slice(1));
+
+        if (target) {
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+
+          setActiveSection(hash);
+        }
+      });
+    });
+  }, [location.pathname, location.hash]);
+
+  // Detect the currently visible section.
+  useEffect(() => {
+    if (location.pathname !== "/") return;
+
     const sections = navLinks
-      .map((link) => document.querySelector(link.href))
+      .map((link) => document.getElementById(link.href.slice(1)))
       .filter(Boolean);
 
+    if (!sections.length) return;
+
     const updateActiveSection = () => {
-      // Always activate Editor at the very top.
-      if (window.scrollY < 50) {
-        setActiveSection("#editor");
-        return;
-      }
-
       const activationPoint = window.innerHeight * 0.35;
+      let currentSection = "#editor";
 
-      let active = sections[0];
-
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-
-        if (rect.top <= activationPoint) {
-          active = section;
-        } else {
-          break;
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= activationPoint) {
+          currentSection = `#${section.id}`;
         }
-      }
+      });
 
-      setActiveSection(`#${active.id}`);
+      setActiveSection(currentSection);
     };
 
     updateActiveSection();
@@ -75,178 +74,178 @@ const Navbar = () => {
       passive: true,
     });
 
-    window.addEventListener("resize", updateActiveSection);
-
     return () => {
       window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
     };
-  }, []);
+  }, [location.pathname]);
+
+  // Navigate to a homepage section.
+  const handleSectionClick = (event, hash) => {
+    event.preventDefault();
+    setOpen(false);
+
+    if (location.pathname !== "/") {
+      navigate({
+        pathname: "/",
+        hash,
+      });
+
+      return;
+    }
+
+    navigate({
+      pathname: "/",
+      hash,
+    });
+
+    const target = document.getElementById(hash.slice(1));
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      setActiveSection(hash);
+    }
+  };
+
+  // Navigate to the homepage using the FRAME logo.
+  const handleLogoClick = (event) => {
+    setOpen(false);
+
+    if (location.pathname === "/") {
+      event.preventDefault();
+
+      navigate("/", { replace: true });
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
+      setActiveSection("#editor");
+    }
+  };
 
   return (
-    <motion.header
-      className="navbar"
-      initial={{ y: -80, opacity: 0, filter: "blur(6px)" }}
-      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-      transition={{
-        duration: 0.8,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
-      {/* Logo */}
-      <motion.a
-        href="/"
-        className="navbar__logo"
-        aria-label="FRAME home"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.97 }}
-      >
-        <motion.span
-          className="navbar__logo-mark"
-          initial={{ opacity: 0, rotate: -20, scale: 0.7 }}
-          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-          transition={{ delay: 0.25, duration: 0.6 }}
-        >
-          F
-        </motion.span>
-
-        <motion.span
-          className="navbar__logo-word"
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.35, duration: 0.5 }}
+    <header className="navbar">
+      <div className="navbar__container">
+        {/* Logo */}
+        <MotionLink
+          to="/"
+          className="navbar__logo"
+          onClick={handleLogoClick}
+          whileTap={{ scale: 0.96 }}
         >
           FRAME
-        </motion.span>
-      </motion.a>
+        </MotionLink>
 
-      {/* Desktop Navigation */}
-      <motion.nav
-        className="navbar__links"
-        initial="hidden"
-        animate="visible"
-        variants={menuVariants}
-      >
-        {navLinks.map((link) => (
-          <motion.a
-            key={link.href}
-            href={link.href}
-            className={activeSection === link.href ? "active" : ""}
-            variants={linkVariants}
-            onClick={() => setOpen(false)}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
+        {/* Desktop Navigation */}
+        <nav className="navbar__links">
+          {navLinks.map((link) => (
+            <MotionLink
+              key={link.href}
+              to={`/${link.href}`}
+              className={
+                activeSection === link.href ? "active" : ""
+              }
+              onClick={(event) =>
+                handleSectionClick(event, link.href)
+              }
+              whileTap={{ scale: 0.96 }}
+            >
+              {link.label}
+            </MotionLink>
+          ))}
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className="navbar__actions">
+          <MotionLink
+            to="/login"
+            className="navbar__login"
+            whileTap={{ scale: 0.96 }}
           >
-            {link.label}
-          </motion.a>
-        ))}
-      </motion.nav>
+            Login
+          </MotionLink>
 
-      {/* Actions */}
-      <motion.div
-        className="navbar__actions"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.45, duration: 0.55 }}
-      >
-        <motion.a
-          href="/login"
-          className="btn btn--ghost"
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.97 }}
+          <MotionLink
+            to="/register"
+            className="navbar__register"
+            whileTap={{ scale: 0.96 }}
+          >
+            Get Started
+          </MotionLink>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className={`navbar__menu ${open ? "active" : ""}`}
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
         >
-          Login
-        </motion.a>
+          <span />
+          <span />
+        </button>
+      </div>
 
-        <motion.a
-          href="/register"
-          className="btn btn--primary"
-          whileHover={{
-            y: -3,
-            scale: 1.035,
-            transition: { duration: 0.2 },
-          }}
-          whileTap={{ scale: 0.97 }}
-        >
-          Start Editing Free
-        </motion.a>
-      </motion.div>
-
-      {/* Mobile Menu Toggle */}
-      <motion.button
-        className={`navbar__toggle ${open ? "is-active" : ""}`}
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
-        whileTap={{ scale: 0.9 }}
-      >
-        <motion.span
-          animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-        />
-        <motion.span
-          animate={{
-            opacity: open ? 0 : 1,
-            x: open ? 10 : 0,
-          }}
-        />
-        <motion.span
-          animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-        />
-      </motion.button>
-
-      {/* Mobile Menu */}
+      {/* Mobile Navigation */}
       <AnimatePresence>
         {open && (
           <motion.div
-            className="navbar__mobile-menu"
+            className="navbar__mobile"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{
-              duration: 0.35,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
           >
-            {navLinks.map((link, index) => (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                initial={{ opacity: 0, x: -15 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  delay: index * 0.08,
-                  duration: 0.35,
-                }}
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </motion.a>
-            ))}
+            <nav className="navbar__mobile-links">
+              {navLinks.map((link, index) => (
+                <motion.div
+                  key={link.href}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: index * 0.04,
+                  }}
+                >
+                  <MotionLink
+                    to={`/${link.href}`}
+                    className={
+                      activeSection === link.href ? "active" : ""
+                    }
+                    onClick={(event) =>
+                      handleSectionClick(event, link.href)
+                    }
+                  >
+                    {link.label}
+                  </MotionLink>
+                </motion.div>
+              ))}
 
-            <motion.a
-              href="/login"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.25 }}
-              onClick={() => setOpen(false)}
-            >
-              Login
-            </motion.a>
+              <div className="navbar__mobile-actions">
+                <MotionLink
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                >
+                  Login
+                </MotionLink>
 
-            <motion.a
-              href="/register"
-              className="btn btn--primary"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              onClick={() => setOpen(false)}
-            >
-              Start Editing Free
-            </motion.a>
+                <MotionLink
+                  to="/register"
+                  onClick={() => setOpen(false)}
+                >
+                  Get Started
+                </MotionLink>
+              </div>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };
 
