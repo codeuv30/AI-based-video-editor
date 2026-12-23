@@ -1,0 +1,35 @@
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid transparent;
+  transition: background 0.3s, border-color 0.3s;
+}
+.navbar.is-solid { background: rgba(10, 15, 12, 0.88); border-color: var(--line); backdrop-filter: blur(14px); }
+.navbar__bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
+.navbar__links { display: flex; gap: 4px; }
+.navbar__links a { padding: 8px 14px; border-radius: var(--radius-s); color: var(--text-2); font-size: 14.5px; font-weight: 500; transition: color 0.2s, background 0.2s; }
+.navbar__links a:hover { color: var(--text-1); }
+.navbar__links a.is-active { color: var(--text-1); background: var(--surface-2); }
+.navbar__actions { display: flex; align-items: center; gap: 20px; }
+.navbar__login { color: var(--text-2); font-size: 14.5px; font-weight: 500; }
+.navbar__login:hover { color: var(--accent); }
+.navbar__cta { min-height: 40px; padding-inline: 16px; font-size: 14px; }
+
+.navbar__burger { display: none; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.navbar__burger span { width: 18px; height: 1.8px; border-radius: 2px; background: var(--text-1); transition: transform 0.25s var(--ease-out); }
+.navbar__burger[aria-expanded="true"] span:first-child { transform: translateY(3.9px) rotate(45deg); }
+.navbar__burger[aria-expanded="true"] span:last-child { transform: translateY(-3.9px) rotate(-45deg); }
+
+.navbar__mobile { display: none; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.3s var(--ease-out), visibility 0.3s; }
+.navbar__mobile.is-open { grid-template-rows: 1fr; visibility: visible; }
+.navbar__mobile > div { overflow: hidden; min-height: 0; }
+.navbar__mobile-inner { display: grid; gap: 4px; padding-block: 8px 20px; max-height: calc(100svh - 76px); overflow-y: auto; }
+.navbar__mobile-inner > a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: var(--radius-s); color: var(--text-2); font-size: 16px; font-weight: 500; }
+.navbar__mobile-inner > a.is-active { color: var(--text-1); background: var(--surface-2); }
+.navbar__mobile-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 12px; }
+
+@media (max-width: 860px) {
+  .navbar__links, .navbar__actions { display: none; }
+  .navbar__burger { display: flex; }
+  .navbar__mobile { display: grid; }
+}

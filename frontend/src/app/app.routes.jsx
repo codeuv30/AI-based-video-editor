@@ -1,26 +1,20 @@
-import { createBrowserRouter } from "react-router";
-import LandingLayout from "../features/landing/layout/LandingLayout";
+import { lazy, Suspense } from "react";
+import { Route, Routes } from "react-router";
 import LandingPage from "../features/landing/pages/LandingPage";
-import Register from "../features/auth/pages/Register";
-import Login from "../features/auth/pages/Login";
+import NotFound from "../shared/components/NotFound";
 
-export const routes = createBrowserRouter([
-    {
-        path: "/",
-        element: <LandingLayout />,
-        children: [
-            {
-                path: "",
-                element: <LandingPage />
-            },
-            {
-                path: "register",
-                element: <Register />
-            },
-            {
-                path: "login",
-                element: <Login />
-            }
-        ]
-    },
-]);
+const Login = lazy(() => import("../features/auth/pages/Login"));
+const Register = lazy(() => import("../features/auth/pages/Register"));
+
+const AppRoutes = () => (
+  <Suspense fallback={<div className="route-loading" role="status">Loading…</div>}>
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </Suspense>
+);
+
+export default AppRoutes;

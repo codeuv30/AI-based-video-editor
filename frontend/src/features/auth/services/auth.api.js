@@ -1,61 +1,44 @@
 import axios from "axios";
-import { setErrors, setLoading, setSuccessMessage } from "../slice/auth.slice";
+import {
+  setErrors,
+  setLoading,
+  setSuccessMessage,
+  setUser,
+} from "../slice/auth.slice";
+import toFieldErrors from "./toFieldErrors";
 
-const baseURL = import.meta.env.VITE_BACKEND_URL + "/api/v1/users";
+const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "";
 
 const authApi = axios.create({
-  baseURL,
+  baseURL: `${backendUrl}/api/v1/users`,
   withCredentials: true,
+  timeout: 15000,
 });
 
-export const handleRegister = async ({
-  username,
-  email,
-  password,
-  dispatch,
-}) => {
+/** Posts to an auth endpoint and mirrors the outcome into the store. */
+const submit = async (path, body, fallbackMessage, dispatch) => {
   try {
     dispatch(setLoading(true));
-
-    const response = await authApi.post("/register", {
-      username,
-      email,
-      password,
-    });
-    dispatch(setSuccessMessage(response.data.message));
-    return response.data;
+    const { data } = await authApi.post(path, body);
+    const user = data?.user ?? data?.data?.user;
+    if (user) dispatch(setUser(user));
+    dispatch(setSuccessMessage(data?.message || fallbackMessage));
+    return true;
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      dispatch(setErrors(error.response?.data));
-      return error;
-    } else {
-      return error;
-    }
+    dispatch(setErrors(toFieldErrors(error)));
+    return false;
   } finally {
     dispatch(setLoading(false));
   }
 };
 
-export const handleLogin = async ({ emailOrUsername, password, dispatch }) => {
-  console.log(emailOrUsername, password)
-  try {
-    dispatch(setLoading(true));
-    const body = {
-      emailOrUsername,
-      password,
-    };
+export const handleRegister = ({ username, email, password, dispatch }) =>
+  submit(
+    "/register",
+    { username, email, password },
+    "Account created.",
+    dispatch,
+  );
 
-    const response = await authApi.post("/login", body);
-    dispatch(setSuccessMessage(response.data.message));
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      dispatch(setErrors(error.response?.data));
-      return error;
-    } else {
-      return error;
-    }
-  } finally {
-    dispatch(setLoading(false));
-  }
-};
+export const handleLogin = ({ emailOrUsername, password, dispatch }) =>
+  submit("/login", { emailOrUsername, password }, "Signed in.", dispatch);

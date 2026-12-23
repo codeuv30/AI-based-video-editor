@@ -1,263 +1,79 @@
-import React, { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router";
 import useAuth from "../hooks/useAuth";
-import "../stylesheets/RegisterStyles.css";
-import { setErrors, setSuccessMessage } from "../slice/auth.slice";
-import { motion, AnimatePresence } from "motion/react";
+import useFormFields from "../hooks/useFormFields";
+import Alert from "../components/Alert";
+import AuthLayout from "../components/AuthLayout";
+import TextField from "../components/TextField";
+import PasswordField from "../components/PasswordField";
+
+const MIN_PASSWORD = 8;
 
 const Register = () => {
-  const { register } = useAuth();
-  const dispatch = useDispatch();
-
-  const errors = useSelector((state) => state.auth.errors);
-  const success = useSelector((state) => state.auth.successMessage);
-  const loading = useSelector((state) => state.auth.loading);
-
-  const [formData, setFormData] = useState({
+  const { register, errors, success, loading, reset, setFieldErrors } = useAuth();
+  const { values, onChange, clear } = useFormFields({
     username: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    reset();
 
-  const fieldErrors = errors?.errors ?? errors ?? {};
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    dispatch(setErrors(null));
-    dispatch(setSuccessMessage(null));
-
-    if (formData.password !== formData.confirmPassword) {
-      dispatch(
-        setErrors({
-          confirmPassword: "Passwords do not match",
-        }),
-      );
+    if (values.password.length < MIN_PASSWORD) {
+      setFieldErrors({ password: `Use at least ${MIN_PASSWORD} characters` });
+      return;
+    }
+    if (values.password !== values.confirmPassword) {
+      setFieldErrors({ confirmPassword: "Passwords do not match" });
       return;
     }
 
-    await register({
-      username: formData.username,
-      email: formData.email,
-      password: formData.password,
+    const created = await register({
+      username: values.username.trim(),
+      email: values.email.trim(),
+      password: values.password,
     });
-  };
-
-  const renderError = (message) => {
-    return (
-      <AnimatePresence initial={false}>
-        {message && (
-          <motion.p
-            key={message}
-            className="register-field-error"
-            initial={{ opacity: 0, height: 0, y: -4 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -4 }}
-            transition={{
-              duration: 0.2,
-              ease: "easeOut",
-            }}
-          >
-            {message}
-          </motion.p>
-        )}
-      </AnimatePresence>
-    );
+    if (created) clear();
   };
 
   return (
-    <main className="register-page">
-      <div className="register-wrapper">
-        <div className="register-brand">
-          <div className="register-brand-icon">F</div>
-          <span>FRAME</span>
-        </div>
+    <AuthLayout
+      pageTitle="Create account"
+      title="Create your account"
+      subtitle="Start turning raw footage into polished videos."
+      footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+    >
+      <Alert type="error" message={errors.common} />
+      <Alert type="success" message={success} />
 
-        <section className="register-card">
-          <header className="register-header">
-            <h1>Create your account</h1>
-            <p>Start turning raw footage into polished videos.</p>
-          </header>
-
-          <AnimatePresence initial={false} mode="sync">
-            {fieldErrors.common && (
-              <motion.div
-                key="common-error"
-                className="register-alert register-alert-error"
-                initial={{ opacity: 0, height: 0, y: -8 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -8 }}
-                transition={{
-                  height: { duration: 0.25, ease: "easeInOut" },
-                  opacity: { duration: 0.2 },
-                  y: { duration: 0.25, ease: "easeOut" },
-                }}
-                layout
-              >
-                <AlertCircle size={15} />
-                <span>{fieldErrors.common}</span>
-              </motion.div>
-            )}
-
-            {success && (
-              <motion.div
-                key="success-message"
-                className="register-alert register-alert-success"
-                initial={{ opacity: 0, height: 0, y: -8 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -8 }}
-                transition={{
-                  height: { duration: 0.25, ease: "easeInOut" },
-                  opacity: { duration: 0.2 },
-                  y: { duration: 0.25, ease: "easeOut" },
-                }}
-                layout
-              >
-                <CheckCircle2 size={15} />
-                <span>{success}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <form onSubmit={handleSubmit} className="register-form">
-            <div className="register-field">
-              <label htmlFor="username">Username</label>
-
-              <input
-                id="username"
-                type="text"
-                name="username"
-                placeholder="Enter your username"
-                value={formData.username}
-                onChange={handleChange}
-                autoComplete="username"
-                className={fieldErrors.username ? "input-error" : ""}
-                required
-              />
-
-              {renderError(fieldErrors.username)}
-            </div>
-
-            <div className="register-field">
-              <label htmlFor="email">Email</label>
-
-              <input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleChange}
-                autoComplete="email"
-                className={fieldErrors.email ? "input-error" : ""}
-                required
-              />
-
-              {renderError(fieldErrors.email)}
-            </div>
-
-            <div className="register-field">
-              <label htmlFor="password">Password</label>
-
-              <div
-                className={`register-password-wrapper ${
-                  fieldErrors.password ? "input-error" : ""
-                }`}
-              >
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Minimum 8 characters"
-                  value={formData.password}
-                  onChange={handleChange}
-                  autoComplete="new-password"
-                  required
-                />
-
-                <button
-                  type="button"
-                  className="register-password-toggle"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-
-              {renderError(fieldErrors.password)}
-            </div>
-
-            <div className="register-field">
-              <label htmlFor="confirmPassword">Confirm password</label>
-
-              <div
-                className={`register-password-wrapper ${
-                  fieldErrors.confirmPassword ? "input-error" : ""
-                }`}
-              >
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  name="confirmPassword"
-                  placeholder="Re-enter your password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  autoComplete="new-password"
-                  required
-                />
-
-                <button
-                  type="button"
-                  className="register-password-toggle"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label="Toggle confirm password visibility"
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff size={17} />
-                  ) : (
-                    <Eye size={17} />
-                  )}
-                </button>
-              </div>
-
-              {renderError(fieldErrors.confirmPassword)}
-            </div>
-
-            <button
-              type="submit"
-              className="register-submit"
-              disabled={loading}
-            >
-              {loading ? "Creating account..." : "Create Account"}
-            </button>
-          </form>
-
-          <div className="register-footer">
-            <span>Already have an account?</span>
-            <a href="/login">Sign in</a>
-          </div>
-        </section>
-
-        <p className="register-bottom-text">
-          FRAME 2.0 · AI POST-PRODUCTION STUDIO
-        </p>
-      </div>
-    </main>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <TextField id="username" label="Username" autoComplete="username" value={values.username} onChange={onChange} error={errors.username} />
+        <TextField id="email" label="Email" type="email" autoComplete="email" value={values.email} onChange={onChange} error={errors.email} />
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={onChange}
+          error={errors.password}
+          note={`At least ${MIN_PASSWORD} characters`}
+        />
+        <PasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          autoComplete="new-password"
+          value={values.confirmPassword}
+          onChange={onChange}
+          error={errors.confirmPassword}
+        />
+        <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
+          {loading && <span className="auth-spinner" aria-hidden="true" />}
+          {loading ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+    </AuthLayout>
   );
 };
 

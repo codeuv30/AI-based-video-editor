@@ -1,21 +1,24 @@
-import React from 'react'
-import Hero from '../components/Hero'
-import EditorPreview from '../components/EditorPreview'
-import Workflow from '../components/Workflow'
-import Features from '../components/Features'
-import Pricing from '../components/Pricing'
-import "../stylesheets/styles.css"
+import Navbar from "../components/navbar/Navbar";
+import Hero from "../components/hero/Hero";
+import EditorPreview from "../components/editor-preview/EditorPreview";
+import Workflow from "../components/workflow/Workflow";
+import Features from "../components/feature-cards/Features";
+import Pricing from "../components/pricing/Pricing";
+import Footer from "../components/footer/Footer";
 
 const LandingPage = () => (
-  <div className="landing">
-    <main className="landing__main">
+  <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <Navbar />
+    <main id="main" tabIndex={-1}>
       <Hero />
       <EditorPreview />
       <Workflow />
       <Features />
       <Pricing />
     </main>
-  </div>
-)
+    <Footer />
+  </>
+);
 
-export default LandingPage
+export default LandingPage;

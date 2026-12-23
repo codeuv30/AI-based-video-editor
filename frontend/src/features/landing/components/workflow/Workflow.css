@@ -1,0 +1,15 @@
+.workflow__steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.workflow__steps li { position: relative; padding: 28px 20px 0 0; border-top: 2px solid var(--line-strong); }
+.workflow__steps li::before { content: ""; position: absolute; left: 0; top: -7px; width: 2px; height: 12px; background: var(--accent); }
+.workflow__stage { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.workflow__stage span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--accent-dim); font: 500 12px var(--font-mono); }
+.workflow__steps h3 { font-size: 20px; font-weight: 600; line-height: 1.2; margin-bottom: 8px; }
+.workflow__steps h3 + p { color: var(--text-2); font-size: 14.5px; }
+
+@media (max-width: 900px) {
+  .workflow__steps { grid-template-columns: minmax(0, 1fr); }
+  .workflow__steps li { padding: 0 0 32px 24px; border-top: 0; border-left: 2px solid var(--line-strong); }
+  .workflow__steps li::before { left: -7px; top: 12px; width: 12px; height: 2px; }
+  .workflow__steps li:last-child { padding-bottom: 0; }
+  .workflow__stage { margin-bottom: 8px; }
+}

@@ -1,0 +1,42 @@
+/* FRAME design tokens */
+:root {
+  color-scheme: dark;
+
+  --bg: #0a0f0c;
+  --surface-1: #111914;
+  --surface-2: #17221b;
+  --surface-3: #223128;
+  --line: rgba(190, 232, 205, 0.11);
+  --line-strong: rgba(190, 232, 205, 0.24);
+
+  --text-1: #eef5ef;
+  --text-2: #adbcb0;
+  --text-3: #849587;
+
+  --accent: #9be8b4;
+  --accent-hover: #bdf3ce;
+  --accent-dim: rgba(155, 232, 180, 0.1);
+  --on-accent: #08130c;
+  --playhead: #ff8566;
+  --danger: #f29a94;
+
+  --clip-video: #3f7254;
+  --clip-overlay: #3d6781;
+  --clip-graphic: #6c5a93;
+  --clip-caption: #8c6c35;
+  --clip-dialogue: #3b7d72;
+  --clip-music: #35667c;
+  --clip-sfx: #8a554a;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+
+  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --container: min(1160px, 100% - clamp(32px, 6vw, 64px));
+  --section-space: clamp(72px, 10vw, 128px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
