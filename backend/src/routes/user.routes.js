@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getMe, loginUser, registerUser } from '../controllers/user.controller.js';
+import { getMe, loginUser, logout, registerUser } from '../controllers/user.controller.js';
 import { authenticateUser } from "../middlewares/user.middlewares.js";
 
 const router = Router();
@@ -34,5 +34,13 @@ router.post("/register", registerUser);
  * @returns {Object} Authenticated user details and authentication token.
  */
 router.post("/login", loginUser);
+
+/**
+ * Log in an existing user.
+ * @route GET /logout
+ * @method POST
+ * @cookie {String} token - The user's jwt-token.
+ */
+router.get("/logout", logout)
 
 export default router;

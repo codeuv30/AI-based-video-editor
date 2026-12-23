@@ -1,4 +1,7 @@
-import { registerValidator, loginUserValidator } from "../validators/user.validator.js";
+import {
+  registerValidator,
+  loginUserValidator,
+} from "../validators/user.validator.js";
 import CONFIG from "../config/config.js";
 import userModel from "../schema/users.schema.js";
 import jwt from "jsonwebtoken";
@@ -27,13 +30,15 @@ export const registerUser = async (req, res) => {
 
     const userConfig = result.data;
 
-    const isUserAlreadyExist = await userModel.findOne({ $or: [{username: userConfig.username}, {email: userConfig.email}] });
+    const isUserAlreadyExist = await userModel.findOne({
+      $or: [{ username: userConfig.username }, { email: userConfig.email }],
+    });
 
-    if(isUserAlreadyExist) {
+    if (isUserAlreadyExist) {
       return res.status(400).json({
         success: false,
         message: "Validation Failed",
-        errors: { common: "Username or Email already taken." }
+        errors: { common: "Username or Email already taken." },
       });
     }
 
@@ -141,7 +146,6 @@ export const loginUser = async (req, res) => {
       message: "User logged in successfully",
       user: { id: isUser._id, username: isUser.username, email: isUser.email },
     });
-
   } catch (error) {
     console.error("Error occurred while logging in user:", error);
     return res
@@ -151,9 +155,18 @@ export const loginUser = async (req, res) => {
 };
 
 export const getMe = async (req, res) => {
-    return res.status(200).json({
-        success: true,
-        message: "User fetched successfully",
-        user: req.user,
-    });
-}
+  return res.status(200).json({
+    success: true,
+    message: "User fetched successfully",
+    user: req.user,
+  });
+};
+
+export const logout = async (req, res) => {
+  res.clearCookie("token");
+
+  return res.status(200).json({
+    success: true,
+    message: "User logged out successfully.",
+  });
+};

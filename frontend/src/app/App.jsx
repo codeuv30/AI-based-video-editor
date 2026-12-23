@@ -8,6 +8,7 @@ import useMediaQuery from "../shared/hooks/useMediaQuery";
 import ScrollManager from "../shared/components/ScrollManager";
 import AppRoutes from "./app.routes";
 import { store } from "./app.store";
+import GetMe from "../shared/components/GetMe";
 
 function App() {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -18,6 +19,7 @@ function App() {
         {/* Smooth scrolling is skipped entirely for reduced-motion users. */}
         {!reducedMotion && <ReactLenis root options={{ lerp: 0.1 }} />}
         <ScrollManager />
+        <GetMe />
         <AppRoutes />
       </BrowserRouter>
     </Provider>

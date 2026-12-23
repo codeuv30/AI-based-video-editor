@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { handleLogin, handleRegister } from "../services/auth.api";
-import { setErrors, setSuccessMessage } from "../slice/auth.slice";
+import { handleGetMe, handleLogin, handleLogout, handleRegister } from "../services/auth.api";
+import { setErrors, setSuccessMessage, setUser } from "../slice/auth.slice";
 
 /** Auth state and actions for the sign-in and sign-up forms. */
 const useAuth = () => {
@@ -26,6 +26,8 @@ const useAuth = () => {
     setFieldErrors: (value) => dispatch(setErrors(value)),
     login: (values) => handleLogin({ ...values, dispatch }),
     register: (values) => handleRegister({ ...values, dispatch }),
+    getMe: () => handleGetMe({ dispatch }),
+    logout: () => { handleLogout({ dispatch }); dispatch(setUser(null)) }
   };
 };
 

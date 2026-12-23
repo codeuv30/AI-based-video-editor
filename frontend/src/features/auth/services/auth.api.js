@@ -16,10 +16,10 @@ const authApi = axios.create({
 });
 
 /** Posts to an auth endpoint and mirrors the outcome into the store. */
-const submit = async (path, body, fallbackMessage, dispatch) => {
+const submit = async (path, method, body, fallbackMessage, dispatch) => {
   try {
     dispatch(setLoading(true));
-    const { data } = await authApi.post(path, body);
+    const { data } = await authApi[method](path, body);
     const user = data?.user ?? data?.data?.user;
     if (user) dispatch(setUser(user));
     dispatch(setSuccessMessage(data?.message || fallbackMessage));
@@ -35,10 +35,23 @@ const submit = async (path, body, fallbackMessage, dispatch) => {
 export const handleRegister = ({ username, email, password, dispatch }) =>
   submit(
     "/register",
+    'post',
     { username, email, password },
     "Account created.",
     dispatch,
   );
 
 export const handleLogin = ({ emailOrUsername, password, dispatch }) =>
-  submit("/login", { emailOrUsername, password }, "Signed in.", dispatch);
+  submit("/login", 'post', { emailOrUsername, password }, "Signed in.", dispatch);
+
+export const handleGetMe = async ({ dispatch }) => {
+  try {
+    const response = await authApi.get("/me");
+    dispatch(setUser(response.data.user));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+export const handleLogout = ({ dispatch}) => submit("/logout", 'get', null, "Logged Out.", dispatch);

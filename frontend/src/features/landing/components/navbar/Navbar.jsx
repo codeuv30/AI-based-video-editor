@@ -5,6 +5,9 @@ import { useActiveSection } from "../../../../shared/hooks/useActiveSection";
 import useScrollTo from "../../../../shared/hooks/useScrollTo";
 import "./Navbar.css";
 import PageTransition from "../../../../shared/components/PageTransition";
+import { useSelector } from "react-redux";
+import UserModal from "../../../../shared/components/UserModal";
+import useAuth from "../../../../features/auth/hooks/useAuth";
 
 const NAV_LINKS = [
   { label: "Editor", id: "editor" },
@@ -21,6 +24,16 @@ const Navbar = () => {
   const navigate = useNavigate();
   const scrollTo = useScrollTo();
   const active = useActiveSection(SECTION_IDS);
+  const user = useSelector((state) => state.auth.user);
+  const { logout, loading, errors, success, reset } = useAuth();
+  const message = errors.common || success;
+
+  // Hide the toast after a few seconds.
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(reset, 4000);
+    return () => clearTimeout(timer);
+  }, [message, reset]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -59,6 +72,7 @@ const Navbar = () => {
     event.preventDefault();
     setOpen(false);
     if (hash) navigate("/", { replace: true });
+    scrollTo(null);
   };
 
   const sectionLinks = NAV_LINKS.map(({ label, id }) => (
@@ -74,39 +88,63 @@ const Navbar = () => {
   ));
 
   return (
-    <header className={`navbar ${scrolled || open ? "is-solid" : ""}`}>
-      <div className="navbar__bar container">
-        <Logo onClick={goHome} />
-        <nav className="navbar__links" aria-label="Primary">{sectionLinks}</nav>
-        <div className="navbar__actions">
-          <PageTransition strips={10} stripColor={"#223128"} to="/login" className="navbar__login">Log in</PageTransition>
-          <PageTransition strips={10} stripColor={"#223128"} to="/register" className="btn btn--primary navbar__cta">Start editing free</PageTransition>
+    <>
+      <header className={`navbar ${scrolled || open ? "is-solid" : ""}`}>
+        <div className="navbar__bar container">
+          <Logo onClick={goHome} />
+          <nav className="navbar__links" aria-label="Primary">{sectionLinks}</nav>
+          <div className="navbar__actions">
+            {user ? (
+              <UserModal user={user} onLogout={logout} loading={loading} />
+            ) : (
+              <>
+                <PageTransition strips={10} stripColor="#3F7254" to="/login" className="navbar__login">
+                  Log in
+                </PageTransition>
+                <PageTransition strips={10} stripColor="#3F7254" to="/register" className="btn btn--primary navbar__cta">
+                  Start editing free
+                </PageTransition>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            className="navbar__burger"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            <span />
+            <span />
+          </button>
         </div>
-        <button
-          type="button"
-          className="navbar__burger"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-        >
-          <span />
-          <span />
-        </button>
-      </div>
 
-      <div id="mobile-menu" className={`navbar__mobile ${open ? "is-open" : ""}`} inert={!open}>
-        <div>
-          <nav className="navbar__mobile-inner container" aria-label="Mobile">
-            {sectionLinks}
-            <div className="navbar__mobile-actions">
-              <Link to="/login" className="btn btn--ghost">Log in</Link>
-              <Link to="/register" className="btn btn--primary">Start editing free</Link>
-            </div>
-          </nav>
+        <div id="mobile-menu" className={`navbar__mobile ${open ? "is-open" : ""}`} inert={!open}>
+          <div>
+            <nav className="navbar__mobile-inner container" aria-label="Mobile">
+              {sectionLinks}
+              <div className="navbar__mobile-actions">
+                {user ? (
+                  <UserModal user={user} onLogout={logout} loading={loading} inline />
+                ) : (
+                  <>
+                    <Link to="/login" className="btn btn--ghost">Log in</Link>
+                    <Link to="/register" className="btn btn--primary">Start editing free</Link>
+                  </>
+                )}
+              </div>
+            </nav>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {message && (
+        <p className={`toast ${errors.common ? "toast--error" : ""}`} role="status">
+          {message}
+        </p>
+      )}
+    </>
   );
 };
 
