@@ -4,6 +4,7 @@ import Logo from "../../../../shared/components/Logo";
 import { useActiveSection } from "../../../../shared/hooks/useActiveSection";
 import useScrollTo from "../../../../shared/hooks/useScrollTo";
 import "./Navbar.css";
+import PageTransition from "../../../../shared/components/PageTransition";
 
 const NAV_LINKS = [
   { label: "Editor", id: "editor" },
@@ -58,7 +59,6 @@ const Navbar = () => {
     event.preventDefault();
     setOpen(false);
     if (hash) navigate("/", { replace: true });
-    scrollTo(null);
   };
 
   const sectionLinks = NAV_LINKS.map(({ label, id }) => (
@@ -79,8 +79,8 @@ const Navbar = () => {
         <Logo onClick={goHome} />
         <nav className="navbar__links" aria-label="Primary">{sectionLinks}</nav>
         <div className="navbar__actions">
-          <Link to="/login" className="navbar__login">Log in</Link>
-          <Link to="/register" className="btn btn--primary navbar__cta">Start editing free</Link>
+          <PageTransition strips={10} stripColor={"#223128"} to="/login" className="navbar__login">Log in</PageTransition>
+          <PageTransition strips={10} stripColor={"#223128"} to="/register" className="btn btn--primary navbar__cta">Start editing free</PageTransition>
         </div>
         <button
           type="button"

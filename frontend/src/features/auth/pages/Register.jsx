@@ -5,6 +5,7 @@ import Alert from "../components/Alert";
 import AuthLayout from "../components/AuthLayout";
 import TextField from "../components/TextField";
 import PasswordField from "../components/PasswordField";
+import PageTransition from "../../../shared/components/PageTransition";
 
 const MIN_PASSWORD = 8;
 
@@ -43,7 +44,7 @@ const Register = () => {
       pageTitle="Create account"
       title="Create your account"
       subtitle="Start turning raw footage into polished videos."
-      footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+      footer={<>Already have an account? <PageTransition strips={10} stripColor={"#223128"} to="/login">Sign in</PageTransition></>}
     >
       <Alert type="error" message={errors.common} />
       <Alert type="success" message={success} />

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Play } from "lucide-react";
 import useScrollTo from "../../../../shared/hooks/useScrollTo";
 import "./Hero.css";
+import PageTransition from "../../../../shared/components/PageTransition";
 
 const Hero = () => {
   const scrollTo = useScrollTo();
@@ -15,7 +16,7 @@ const Hero = () => {
           editing plan for your approval, and hands you a frame-accurate multitrack timeline.
         </p>
         <div className="hero__ctas">
-          <Link to="/register" className="btn btn--primary btn--lg">Start editing free</Link>
+          <PageTransition className="btn btn--primary btn--lg" to={"/register"} strips={10} stripColor={"#223128"}>Start editing free</PageTransition>
           <button type="button" className="btn btn--ghost btn--lg" onClick={() => scrollTo("workflow")}>
             <Play size={14} aria-hidden="true" />
             See how it works
