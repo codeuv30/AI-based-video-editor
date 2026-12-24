@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import useAuth from "../hooks/useAuth";
 import useFormFields from "../hooks/useFormFields";
 import Alert from "../components/Alert";
@@ -6,6 +6,8 @@ import AuthLayout from "../components/AuthLayout";
 import TextField from "../components/TextField";
 import PasswordField from "../components/PasswordField";
 import PageTransition from "../../../shared/components/PageTransition";
+import NavigateWithPageTransition from "../../../shared/components/NavigateWithPageTransition";
+import useNavigateWithPageTransition from "../../../shared/components/NavigateWithPageTransition";
 
 const MIN_PASSWORD = 8;
 
@@ -17,6 +19,8 @@ const Register = () => {
     password: "",
     confirmPassword: "",
   });
+
+  const navigate = useNavigateWithPageTransition();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -36,7 +40,10 @@ const Register = () => {
       email: values.email.trim(),
       password: values.password,
     });
-    if (created) clear();
+
+    if (created) {
+      clear();
+    };
   };
 
   return (
