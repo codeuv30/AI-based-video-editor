@@ -23,7 +23,7 @@ const Login = () => {
       pageTitle="Sign in"
       title="Welcome back"
       subtitle="Sign in to pick up where your last cut left off."
-      footer={<>Don’t have an account? <PageTransition strips={10} stripColor={"#223128"} to="/register">Create one</PageTransition></>}
+      footer={<>Don’t have an account? <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/register">Create one</PageTransition></>}
     >
       <Alert type="error" message={errors.common} />
       <Alert type="success" message={success} />
@@ -45,7 +45,7 @@ const Login = () => {
           value={values.password}
           onChange={onChange}
           error={errors.password}
-          hint={<PageTransition strips={10} stripColor={"#223128"} to="/forgot-password">Forgot password?</PageTransition>}
+          hint={<PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/forgot-password">Forgot password?</PageTransition>}
         />
         <button type="submit" className="btn btn--primary btn--lg" disabled={loading}>
           {loading && <span className="auth-spinner" aria-hidden="true" />}

@@ -57,7 +57,7 @@ const Footer = () => (
         <nav className="footer__col" key={column.title} aria-label={column.title}>
           <h2>{column.title}</h2>
           {column.links.map(({ label, href }) => (
-            <PageTransition strips={10} stripColor={"#223128"} key={label} to={href}>{label}</PageTransition>
+            <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} key={label} to={href}>{label}</PageTransition>
           ))}
         </nav>
       ))}
@@ -66,8 +66,8 @@ const Footer = () => (
     <div className="footer__bottom container">
       <span>© {new Date().getFullYear()} FRAME. Precision AI video editing.</span>
       <div>
-        <PageTransition strips={10} stripColor={"#223128"} to="/privacy">Privacy</PageTransition>
-        <PageTransition strips={10} stripColor={"#223128"} to="/terms">Terms</PageTransition>
+        <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/privacy">Privacy</PageTransition>
+        <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/terms">Terms</PageTransition>
       </div>
     </div>
   </footer>

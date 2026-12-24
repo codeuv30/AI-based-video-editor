@@ -44,7 +44,7 @@ const Register = () => {
       pageTitle="Create account"
       title="Create your account"
       subtitle="Start turning raw footage into polished videos."
-      footer={<>Already have an account? <PageTransition strips={10} stripColor={"#223128"} to="/login">Sign in</PageTransition></>}
+      footer={<>Already have an account? <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/login">Sign in</PageTransition></>}
     >
       <Alert type="error" message={errors.common} />
       <Alert type="success" message={success} />

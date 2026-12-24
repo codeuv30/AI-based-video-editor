@@ -98,10 +98,10 @@ const Navbar = () => {
               <UserModal user={user} onLogout={logout} loading={loading} />
             ) : (
               <>
-                <PageTransition strips={10} stripColor="#3F7254" to="/login" className="navbar__login">
+                <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/login" className="navbar__login">
                   Log in
                 </PageTransition>
-                <PageTransition strips={10} stripColor="#3F7254" to="/register" className="btn btn--primary navbar__cta">
+                <PageTransition strips={10} stripColor={["#3F7254", "#223128"][(Math.floor(Math.random() * 2))]} to="/register" className="btn btn--primary navbar__cta">
                   Start editing free
                 </PageTransition>
               </>
