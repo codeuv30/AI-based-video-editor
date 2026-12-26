@@ -3,11 +3,11 @@ import path from "path";
 import { uploadVideoService } from "../services/video.service.js";
 import { videoValidator } from "../validators/video.validator.js";
 import videoModel from "../schema/video.schema.js"
+import { getVideoByVideoId } from "../dao/video.dao.js";
+import { downloadVideoFromUrl } from "../utils/video.util.js";
 
 export const uploadVideo = async (req, res) => {
     const result = await uploadVideoService(req.file);
-
-    console.log(path.basename(result), path.extname(result), result, req.user.id);
 
     const videoConfig = {
         filename: path.basename(result),
@@ -33,11 +33,14 @@ export const uploadVideo = async (req, res) => {
     return res.status(200).json({
         success: true,
         message: "Successfully uploaded the video",
-        video: videoConfig
+        video
     });
 };
 
-export const analyzeVideo = async (req, res) => {};
+export const analyzeVideo = async (req, res) => {
+    
+};
+
 export const editVideo = async (req, res) => {};
 export const getVideoStatus = async (req, res) => {};
 export const downloadVideo = async (req, res) => {};
