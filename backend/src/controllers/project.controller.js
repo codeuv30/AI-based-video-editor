@@ -8,6 +8,7 @@ import {
 } from "../validators/project.validator.js";
 import { getResolution } from "../utils/video.util.js";
 import { fetchProjectById } from "../dao/project.dao.js";
+import { formatZodErrors } from "../utils/validation.util.js";
 
 export const createProject = async (req, res) => {
   try {
@@ -22,13 +23,11 @@ export const createProject = async (req, res) => {
     const result = projectValidator.safeParse(req.body);
 
     if (!result.success) {
-      const errors = {};
-      result.error.issues.forEach(
-        (issue) => (errors[issue.path[0]] = issue.message),
-      );
-      return res
-        .status(400)
-        .json({ success: false, message: "Validation failed", errors });
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: formatZodErrors(result.error.issues),
+      });
     }
 
     const projectConfig = result.data;
@@ -57,6 +56,9 @@ export const createProject = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
     });
   }
 };
@@ -77,6 +79,9 @@ export const getAllProjects = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
     });
   }
 };
@@ -87,6 +92,14 @@ export const getProjectById = async (req, res) => {
     const projectId = req.params.projectId;
 
     const project = await fetchProjectById(userId, projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found!",
+        errors: { common: "No project found with this ID." },
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -99,17 +112,26 @@ export const getProjectById = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
     });
   }
 };
 
 export const updateProject = async (req, res) => {
   try {
-    if (!req.body) {
+    const editableFields = ["name", "resolution", "fps", "aspectRatio"];
+
+    const hasEditableField = editableFields.some(
+      (field) => req.body?.[field] !== undefined,
+    );
+
+    if (!hasEditableField) {
       return res.status(400).json({
         success: false,
-        message: "Request body is missing",
-        errors: { common: "Request body is missing" },
+        message: "No fields provided for update",
+        errors: { common: "Provide at least one field to update." },
       });
     }
 
@@ -118,67 +140,57 @@ export const updateProject = async (req, res) => {
     const fps = req.body?.fps;
     const aspectRatio = req.body?.aspectRatio;
 
-    if (!name && !resolution && !fps && !aspectRatio) {
-      return res.status(400).json({
-        success: false,
-        message: "Request body is missing",
-      });
-    }
-
     const projectId = req.params.projectId;
     const userId = req.user.id;
 
     const project = await fetchProjectById(userId, projectId);
 
     if (!project) {
-      return res.status(401).json({
+      return res.status(404).json({
         success: false,
-        message: "You do not own permission to edit this project",
+        message: "Project not found!",
+        errors: {
+          common: "The requested project does not exist or is not accessible.",
+        },
       });
     }
 
     const updationList = {};
 
-    if (name) {
+    if (name !== undefined) {
       const nameResult = nameValidator.safeParse({ name });
 
       if (!nameResult.success) {
-        const errors = {};
-        nameResult.error.issues.forEach(
-          (issue) => (errors[issue.path[0]] = issue.message),
-        );
-        return res
-          .status(400)
-          .json({ success: false, message: "Validation failed", errors });
+        return res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: formatZodErrors(nameResult.error.issues),
+        });
       }
 
       updationList["name"] = name;
     }
 
-    if (resolution) {
+    if (resolution !== undefined) {
       const resolutionResult = resolutionValidator.safeParse({ resolution });
 
       if (!resolutionResult.success) {
-        const errors = {};
-        resolutionResult.error.issues.forEach(
-          (issue) => (errors[issue.path[0]] = issue.message),
-        );
-        return res
-          .status(400)
-          .json({ success: false, message: "Validation failed", errors });
+        return res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: formatZodErrors(resolutionResult.error.issues),
+        });
       }
 
-      if (aspectRatio) {
+      if (aspectRatio !== undefined) {
         const result = aspectRatioValidator.safeParse({ aspectRatio });
 
         if (!result.success) {
-          const errors = {};
-          result.error.issues.forEach(
-            (issue) => (errors[issue.path[0]] = issue.message),
-          );
-          return res
-            .status(400)
-            .json({ success: false, message: "Validation failed", errors });
+          return res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: formatZodErrors(result.error.issues),
+          });
         }
 
         updationList["resolution"] = getResolution(aspectRatio, resolution);
@@ -190,33 +202,29 @@ export const updateProject = async (req, res) => {
       }
     }
 
-    if (fps) {
+    if (fps !== undefined) {
       const fpsResult = fpsValidator.safeParse({ fps });
 
       if (!fpsResult.success) {
-        const errors = {};
-        fpsResult.error.issues.forEach(
-          (issue) => (errors[issue.path[0]] = issue.message),
-        );
-        return res
-          .status(400)
-          .json({ success: false, message: "Validation failed", errors });
+        return res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: formatZodErrors(fpsResult.error.issues),
+        });
       }
 
       updationList["fps"] = fps;
     }
 
-    if (aspectRatio) {
+    if (aspectRatio !== undefined) {
       const aspectRatioResult = aspectRatioValidator.safeParse({ aspectRatio });
 
       if (!aspectRatioResult.success) {
-        const errors = {};
-        aspectRatioResult.error.issues.forEach(
-          (issue) => (errors[issue.path[0]] = issue.message),
-        );
-        return res
-          .status(400)
-          .json({ success: false, message: "Validation failed", errors });
+        return res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: formatZodErrors(aspectRatioResult.error.issues),
+        });
       }
 
       updationList["aspectRatio"] = aspectRatio;
@@ -238,38 +246,45 @@ export const updateProject = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
     });
   }
 };
 
 export const deleteProject = async (req, res) => {
   try {
-
     const projectId = req.params.projectId;
     const userId = req.user.id;
 
     const project = await fetchProjectById(userId, projectId);
 
-    if(!project) {
-      return res.status(400).json({
+    if (!project) {
+      return res.status(404).json({
         success: false,
-        message: "Project not found!"
+        message: "Project not found!",
+        errors: {
+          common: "The requested project does not exist or is not accessible.",
+        },
       });
     }
 
     await project.deleteOne();
 
     return res.status(200).json({
-      success: false,
-      message: "Project Deleted!"
-    })
-
+      success: true,
+      message: "Project Deleted!",
+    });
   } catch (error) {
     console.log(error.message);
 
     return res.status(500).json({
       success: false,
       message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
     });
   }
 };
