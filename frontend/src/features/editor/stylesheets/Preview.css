@@ -1,0 +1,6 @@
+.preview { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; min-height: 0; padding: 16px; }
+.preview__stage { flex: 1; min-height: 0; width: 100%; position: relative; }
+.preview__stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.preview__controls { display: flex; align-items: center; gap: 8px; width: min(100%, 510px); padding: 7px 12px; }
+.preview__time { margin-inline: auto; font: 600 13px var(--font-mono); }
+.preview__time small { color: var(--ed-muted); }

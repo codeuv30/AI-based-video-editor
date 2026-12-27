@@ -1,0 +1,7 @@
+.topbar { display: flex; align-items: center; gap: 16px; padding: 7px 12px; background: var(--ed-surface); border: 1px solid var(--ed-line); border-radius: 12px; }
+.topbar__brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.topbar__mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ed-accent); }
+.topbar__project { padding-left: 16px; border-left: 1px solid var(--ed-line); font-weight: 600; }
+.topbar__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.topbar__saved { color: var(--ed-muted); }
+.topbar__saved::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ed-accent-strong); }

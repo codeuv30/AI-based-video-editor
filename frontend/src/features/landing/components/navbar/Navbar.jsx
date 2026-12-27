@@ -10,7 +10,7 @@ import UserModal from "../../../../shared/components/UserModal";
 import useAuth from "../../../../features/auth/hooks/useAuth";
 
 const NAV_LINKS = [
-  { label: "Editor", id: "editor" },
+  { label: "Editor", id: "editor-preview" },
   { label: "Workflow", id: "workflow" },
   { label: "Features", id: "features" },
   { label: "Pricing", id: "pricing" },

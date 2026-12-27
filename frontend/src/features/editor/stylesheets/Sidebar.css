@@ -1,0 +1,30 @@
+.sidebar { width: 320px; display: flex; flex-direction: column; overflow: hidden; transition: width 0.3s var(--ease-out); }
+
+/* Header and tabs */
+.sidebar__header { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--ed-line); }
+.sidebar__tabs { flex: 1; display: flex; padding: 3px; border-radius: 10px; background: var(--ed-soft); }
+.sidebar__tab { position: relative; flex: 1; display: grid; place-items: center; height: 30px; border-radius: 8px; color: var(--ed-muted); }
+.sidebar__tab[aria-pressed="true"] { color: var(--ed-text); font-weight: 600; }
+.sidebar__pill { position: absolute; inset: 0; border-radius: 8px; background: var(--ed-surface); box-shadow: 0 1px 4px rgb(21 32 25 / 0.12); }
+.sidebar__tab-label { position: relative; display: grid; }
+
+/* Minimized */
+.sidebar--min { width: 52px; }
+.sidebar--min .sidebar__header, .sidebar--min .sidebar__tabs { flex-direction: column; flex: none; }
+.sidebar--min .sidebar__tab { width: 30px; flex: none; }
+
+/* AI and Media content */
+.sidebar__content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sidebar__body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.chat-bubble { align-self: flex-end; max-width: 85%; padding: 10px 12px; border-radius: 10px; background: var(--ed-soft); }
+.suggestion { padding: 10px; border: 1px solid var(--ed-line); border-radius: 10px; background: #fafbfa; }
+.suggestion__head { display: flex; justify-content: space-between; gap: 8px; }
+.editor .suggestion__head h3 { font-weight: 700; }
+.suggestion__head span { font: 11px var(--font-mono); color: var(--ed-muted); white-space: nowrap; }
+.suggestion p { margin: 8px 0; color: var(--ed-muted); }
+.suggestion__actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.suggestion__actions .editor-btn { padding: 0 4px; }
+.chat-input { display: flex; gap: 6px; margin: 8px; padding: 5px; border-radius: 10px; background: var(--ed-soft); }
+.chat-input input { flex: 1; min-width: 0; padding-left: 6px; border: 0; background: transparent; }
+.media-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 12px; border: 1px dashed #b9c3bb; border-radius: 10px; text-align: center; color: var(--ed-muted); cursor: pointer; }
+.media-drop:focus-within { outline: 2px solid var(--ed-accent-strong); }

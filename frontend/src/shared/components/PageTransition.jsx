@@ -3,30 +3,41 @@ import { Link, useNavigate } from "react-router";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-const PageTransition = ({ children, className, ariaCurrent, onClick, to, strips, stripColor }) => {
+const PageTransition = ({
+  children,
+  className,
+  ariaCurrent,
+  onClick,
+  to,
+  strips,
+  stripColor,
+}) => {
   const navigate = useNavigate();
 
   if ((to === "/" && window.location.pathname === "/") || to.startsWith("/#")) {
-    return (<a
-      className={className}
-      onClick={() => onClick}
-      aria-current={ariaCurrent}
-    >
-      {children}
-    </a>)
+    return (
+      <a
+        className={className}
+        onClick={() => onClick}
+        aria-current={ariaCurrent}
+      >
+        {children}
+      </a>
+    );
   }
-  
+
   function pageTransition({ to, strips, stripColor }) {
     const body = document.querySelector("body");
     const pageTransitionScreen = document.createElement("div");
     const stripsElement = [];
 
     pageTransitionScreen.style.position = "fixed";
-    pageTransitionScreen.style.minHeight = "100vh";
-    pageTransitionScreen.style.minWidth = "100vw";
     pageTransitionScreen.style.top = 0;
     pageTransitionScreen.style.left = 0;
     pageTransitionScreen.style.zIndex = 999;
+    pageTransitionScreen.style.overflow = "hidden";
+    pageTransitionScreen.style.width = "100%";
+    pageTransitionScreen.style.height = "100%";
 
     body.appendChild(pageTransitionScreen);
 
@@ -34,10 +45,10 @@ const PageTransition = ({ children, className, ariaCurrent, onClick, to, strips,
       const stripEl = document.createElement("div");
       const stripWidth = 100 / strips; // 100 because the vw is 100 so 100 / strips give the width of each strip
 
-      stripEl.style.width = stripWidth + "vw";
       stripEl.style.height = "0";
       stripEl.style.position = "absolute";
-      stripEl.style.left = i * stripWidth + "vw";
+      stripEl.style.width = `calc(${stripWidth}vw + 1px)`;
+      stripEl.style.left = `${i * stripWidth}vw`;
       stripEl.style.backgroundColor = stripColor;
 
       stripsElement.push(stripEl);
@@ -60,7 +71,7 @@ const PageTransition = ({ children, className, ariaCurrent, onClick, to, strips,
           ease: "power3.inOut",
           onComplete: () => {
             body.removeChild(pageTransitionScreen);
-          }
+          },
         });
       },
     });

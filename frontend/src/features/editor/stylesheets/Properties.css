@@ -1,0 +1,10 @@
+.properties { display: flex; flex-direction: column; gap: 9px; padding: 12px; overflow-y: auto; }
+.properties__header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--ed-line); }
+.properties__header span { padding: 2px 8px; border-radius: 20px; background: #e2f8e9; font-size: 11px; }
+.properties h3 { color: var(--ed-muted); font-weight: 500; }
+.properties__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.field { padding: 5px 8px; border-radius: 8px; background: var(--ed-soft); }
+.field span { display: block; font-size: 11px; color: var(--ed-muted); }
+.field input { width: 100%; border: 0; background: transparent; font: 600 12px var(--font-mono); }
+.slider span { display: flex; justify-content: space-between; }
+.slider input { width: 100%; accent-color: var(--ed-text); }

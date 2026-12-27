@@ -1,0 +1,22 @@
+.tl { --label: 116px; padding: 8px; min-width: 0; }
+.tl__toolbar { display: flex; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--ed-line); }
+.tl__zoom { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.tl__zoom input { width: 90px; accent-color: var(--ed-text); }
+.tl__content { position: relative; }
+.tl__row { display: flex; gap: 8px; height: 36px; margin-top: 4px; }
+.tl__row--main { height: 58px; }
+.tl__label { display: flex; align-items: center; gap: 6px; width: var(--label); flex-shrink: 0; padding: 0 8px; border-radius: 6px; background: var(--ed-soft); }
+.tl__label span { margin-right: auto; }
+.tl__label button { display: grid; color: var(--ed-muted); }
+.tl__lane { position: relative; flex: 1; }
+.tl__ruler { height: 22px; font: 11px var(--font-mono); color: var(--ed-muted); }
+.tl__ruler .tl__label { background: none; }
+.tl__ruler span { position: absolute; top: 3px; }
+.clip { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden; padding: 0 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+.clip--text, .clip--graphic { background: #e8f9ee; color: #1e6f43; }
+.clip--video { background: #22332b url("/images/showcase-coast.jpg") center / auto 220%; }
+.clip--video span { padding: 1px 6px; border-radius: 5px; background: #ffffffd9; }
+.clip--audio { background: #edf4ff; }
+.clip--audio::after { content: ""; position: absolute; inset: 6px 6px; background: repeating-linear-gradient(90deg, #4774d6 0 2px, transparent 2px 6px); mask: linear-gradient(transparent, #000 40% 60%, transparent); }
+.clip--selected { border: 2px solid var(--ed-accent-strong); border-inline-width: 6px; }
+.tl__playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff6b52; left: calc(var(--label) + 8px + (100% - var(--label) - 8px) * var(--at)); pointer-events: none; }

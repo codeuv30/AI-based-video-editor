@@ -108,7 +108,7 @@ const EditorDemo = () => {
 };
 
 const EditorPreview = () => (
-  <section className="editor container" id="editor">
+  <section className="editor-preview container" id="editor-preview">
     <EditorDemo />
 
     <div className="editor__story">

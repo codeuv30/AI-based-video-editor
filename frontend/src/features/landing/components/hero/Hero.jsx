@@ -14,20 +14,27 @@ const Hero = () => {
       <h1>Raw footage in. Director’s cut out.</h1>
       <div className="hero__side">
         <p>
-          Upload unedited camera rolls. FRAME inspects every scene, removes dead air, drafts an
-          editing plan for your approval, and hands you a frame-accurate multitrack timeline.
+          Upload unedited camera rolls. FRAME inspects every scene, removes dead
+          air, drafts an editing plan for your approval, and hands you a
+          frame-accurate multitrack timeline.
         </p>
         <div className="hero__ctas">
-          {!user ? (<>
-          <PageTransition className="btn btn--primary btn--lg" to={"/register"} strips={10} stripColor={"#223128"}>Start editing free</PageTransition>
-          <button type="button" className="btn btn--ghost btn--lg" onClick={() => scrollTo("workflow")}>
+          <PageTransition
+            className="btn btn--primary btn--lg"
+            to={!user ? "/register" : "/editor"}
+            strips={10}
+            stripColor={"#223128"}
+          >
+            Start editing free
+          </PageTransition>
+          <button
+            type="button"
+            className="btn btn--ghost btn--lg"
+            onClick={() => scrollTo("workflow")}
+          >
             <Play size={14} aria-hidden="true" />
             See how it works
           </button>
-          </>): <><button type="button" className="btn btn--ghost btn--lg" onClick={() => scrollTo("workflow")}>
-            <Play size={14} aria-hidden="true" />
-            See how it works
-          </button></>}
         </div>
       </div>
     </section>
