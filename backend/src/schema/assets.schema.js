@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+
 const assetSchema = new mongoose.Schema({
   originalName: {
     type: String,

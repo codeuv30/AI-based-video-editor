@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import clipSchema from "./clip.schema.js";
 
 const trackSchema = new mongoose.Schema({

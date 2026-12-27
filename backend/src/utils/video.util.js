@@ -23,3 +23,26 @@ export async function downloadVideoFromUrl(url, work) {
     throw err;
   }
 }
+
+const ratios = {
+    "16:9": [16, 9],
+    "9:16": [9, 16],
+    "1:1": [1, 1],
+    "4:5": [4, 5]
+};
+
+const shortSides = {
+    "720p": 720,
+    "1080p": 1080,
+    "4K": 2160
+};
+
+export const getResolution = (aspectRatio, resolution) => {
+    const [w, h] = ratios[aspectRatio];
+    const unit = shortSides[resolution] / Math.min(w, h);
+
+    return {
+        width: Math.round(w * unit),
+        height: Math.round(h * unit)
+    };
+};

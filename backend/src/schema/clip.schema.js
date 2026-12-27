@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+
 const clipSchema = new mongoose.Schema({
   assetId: {
     type: mongoose.Schema.Types.ObjectId,
