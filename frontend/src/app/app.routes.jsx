@@ -22,7 +22,6 @@ const AppRoutes = () => (
         <Route path="projects" element={<Dashboard view="all" />} />
         <Route path="recent" element={<Dashboard view="recent" />} />
       </Route>
-      <Route path="/editor" element={<EditorLayout />} />
       <Route path="/editor/:projectId" element={<EditorLayout />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

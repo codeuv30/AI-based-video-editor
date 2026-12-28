@@ -6,9 +6,44 @@ import PropertiesPanel from "../components/PropertiesPanel";
 import Timeline from "../components/Timeline";
 import useDocumentTitle from "../../../shared/hooks/useDocumentTitle";
 import "../stylesheets/Editor.css";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import useProject from "../../dashboard/hooks/useProject";
+import NotFound from "../../../shared/components/NotFound";
 
 const Editor = () => {
   useDocumentTitle("Editor");
+  const { getProjectById } = useProject();
+  const { projectId } = useParams();
+  const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      
+      setProject(await getProjectById(projectId));
+
+      setLoading(false);
+    };
+
+    fetchData();
+    
+  }, [projectId]);
+
+  if (loading) {
+    return (
+      <>
+        <div className="route-loading" role="status">
+          Loading…
+        </div>
+      </>
+    );
+  }
+
+  if (!projectId || !project) {
+    return <NotFound />;
+  }
 
   return (
     <MotionConfig reducedMotion="user">
