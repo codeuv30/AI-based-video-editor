@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import useProject from "../../dashboard/hooks/useProject";
 import NotFound from "../../../shared/components/NotFound";
+import { useSelector } from "react-redux";
 
 const Editor = () => {
   useDocumentTitle("Editor");
@@ -21,14 +22,13 @@ const Editor = () => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      
+
       setProject(await getProjectById(projectId));
 
       setLoading(false);
     };
 
     fetchData();
-    
   }, [projectId]);
 
   if (loading) {

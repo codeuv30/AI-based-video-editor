@@ -10,7 +10,7 @@ const projectSchema = new mongoose.Schema(
       required: [true, "Project Name is required!"],
     },
     userId: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: [true, "User Id is required"],
     },
