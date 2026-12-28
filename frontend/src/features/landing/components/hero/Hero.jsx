@@ -21,7 +21,7 @@ const Hero = () => {
         <div className="hero__ctas">
           <PageTransition
             className="btn btn--primary btn--lg"
-            to={!user ? "/register" : "/editor"}
+            to={!user ? "/register" : "/dashboard"}
             strips={10}
             stripColor={"#223128"}
           >

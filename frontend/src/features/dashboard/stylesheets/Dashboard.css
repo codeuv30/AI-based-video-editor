@@ -1,0 +1,50 @@
+.dash {
+  color-scheme: light; min-height: 100dvh;
+  padding: 10px; background: #f4f5f2; color: #152019; font-size: 14px;
+}
+.dash__side { position: fixed; top: 10px; bottom: 10px; left: 10px; width: 220px; overflow-y: auto; z-index: 10; padding: 16px 10px; background: #fff; border: 1px solid #e6e9e6; border-radius: 12px; }
+.dash__side .logo__icon { color: #3c9c63; }
+.dash__side nav { display: grid; gap: 4px; margin-top: 28px; }
+.dash__side nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 8px; text-align: left; color: #647067; }
+.dash__side nav a.active { background: #dff6e7; color: #152019; font-weight: 600; }
+.dash__main { margin-left: 244px; padding: 12px 14px 32px 0; }
+.dash__content { display: grid; align-content: start; gap: 28px; }
+.dash__header, .dash__actions, .dash__toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dash__header { justify-content: space-between; }
+.dash h1 { font-size: 28px; }
+.dash h2 { font-size: 17px; margin-bottom: 12px; }
+.dash p, .dash h2 span { color: #647067; }
+.dash__toolbar h2 { margin: 0 auto 0 0; }
+.dash__toolbar { margin-bottom: 12px; }
+.dash__search, .dash select { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: #fff; border: 1px solid #e6e9e6; border-radius: 8px; color: #152019; }
+.dash__search input { border: 0; outline: 0; background: none; }
+.dash__search:focus-within { border-color: #3c9c63; }
+.dash__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { background: #fff; border: 1px solid #e6e9e6; border-radius: 12px; }
+.card__thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 11px 11px 0 0; background: #17221b; color: #9be8b4; }
+.card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card__thumb span { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: #000b; color: #fff; font-size: 12px; }
+.card__body { display: grid; gap: 4px; padding: 12px; }
+.card h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card__details { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 6px; font-size: 12px; }
+.card__details dt { color: #647067; }
+.card__details dd { font-weight: 600; }
+.card__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.card__open { padding: 6px 14px; border-radius: 8px; background: #f1f3f1; font-weight: 600; }
+.card details { position: relative; }
+.card summary { list-style: none; cursor: pointer; padding: 4px; }
+.card details button { position: absolute; right: 0; top: 100%; z-index: 5; white-space: nowrap; padding: 8px 14px; background: #fff; border: 1px solid #e6e9e6; border-radius: 8px; color: #b3362d; }
+.dash__empty { justify-self: center; display: grid; justify-items: center; gap: 10px; margin-top: 12vh; padding: 40px 28px; max-width: 420px; text-align: center; background: #fff; border-radius: 16px; }
+@media (max-width: 700px) {
+  .dash__side { position: sticky; top: 0; width: auto; }
+  .dash__side nav { display: flex; overflow-x: auto; margin-top: 12px; }
+  .dash__side nav a { white-space: nowrap; }
+  .dash__main { margin-left: 0; padding-right: 0; }
+}
+
+/* Light theme for the shared UserModal, scoped to the dashboard only. */
+.dash .user-menu {
+  --surface-2: #fff; --surface-3: #f1f3f1; --line: #e6e9e6; --line-strong: #e6e9e6;
+  --text-1: #152019; --text-2: #647067;
+}
+.dash .user-menu__panel { box-shadow: 0 12px 32px rgba(21, 32, 25, 0.12); }

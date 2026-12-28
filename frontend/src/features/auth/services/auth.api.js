@@ -1,6 +1,7 @@
 import axios from "axios";
 import {
   setErrors,
+  setGetMeLoading,
   setLoading,
   setSuccessMessage,
   setUser,
@@ -46,11 +47,14 @@ export const handleLogin = ({ emailOrUsername, password, dispatch }) =>
 
 export const handleGetMe = async ({ dispatch }) => {
   try {
+    dispatch(setGetMeLoading(true));
     const response = await authApi.get("/me");
     dispatch(setUser(response.data.user));
     return true;
   } catch (error) {
     return false;
+  } finally {
+    dispatch(setGetMeLoading(false));
   }
 }
 

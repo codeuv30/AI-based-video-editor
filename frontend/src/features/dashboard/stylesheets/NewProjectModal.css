@@ -1,0 +1,26 @@
+.modal { margin: auto; width: min(500px, 100% - 24px); padding: 24px; border: 0; border-radius: 18px; background: #fff; color: #152019; box-shadow: 0 24px 60px rgba(21, 32, 25, 0.22); }
+.modal::backdrop { background: rgba(21, 32, 25, 0.32); }
+.modal form { display: grid; gap: 18px; }
+.modal__head, .modal__foot, .modal__output { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modal__head h2 { margin: 0; font-size: 20px; }
+.modal__foot { justify-content: flex-end; }
+.modal__cancel { background: #f1f3f1; }
+.modal fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.modal legend, .modal__field { font-size: 13px; font-weight: 500; }
+.modal legend { margin-bottom: 8px; }
+.modal__field { display: grid; gap: 8px; }
+.modal__field input { height: 42px; padding: 0 12px; border: 2px solid #e6e9e6; border-radius: 10px; outline: 0; font-weight: 400; }
+.modal__field input:focus { border-color: #b8ebc9; }
+.modal__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.ratios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #f1f3f1; border-radius: 10px; }
+.ratios label, .segments label { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; font-family: ui-monospace, monospace; font-size: 12px; color: #647067; }
+.ratios label { flex-direction: column; gap: 8px; height: 68px; background: #f1f3f1; border: 1px solid #e6e9e6; }
+.segments label { height: 30px; }
+.modal input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.ratios i { display: block; height: 18px; max-width: 30px; border: 1.5px solid currentColor; border-radius: 6px; }
+.ratios label:has(:checked) { background: #dff6e7; border-color: #9be8b4; color: #152019; }
+.segments label:has(:checked) { background: #fff; color: #152019; font-weight: 700; box-shadow: 0 1px 4px rgba(21, 32, 25, 0.14); }
+.ratios label:has(:focus-visible), .segments label:has(:focus-visible) { outline: 2px solid #3c9c63; }
+.modal__output { padding: 10px 12px; background: #f6f7f5; border-radius: 8px; font-size: 13px; }
+.modal__output output { font-family: ui-monospace, monospace; color: #152019; }

@@ -12,11 +12,12 @@ const useNavigateWithPageTransition = () => {
       const stripsElement = [];
 
       pageTransitionScreen.style.position = "fixed";
-      pageTransitionScreen.style.inset = "0";
-      pageTransitionScreen.style.width = "100vw";
-      pageTransitionScreen.style.height = "100vh";
-      pageTransitionScreen.style.zIndex = "9999";
-      pageTransitionScreen.style.pointerEvents = "none";
+      pageTransitionScreen.style.top = 0;
+      pageTransitionScreen.style.left = 0;
+      pageTransitionScreen.style.zIndex = 999;
+      pageTransitionScreen.style.overflow = "hidden";
+      pageTransitionScreen.style.width = "100%";
+      pageTransitionScreen.style.height = "100%";
 
       body.appendChild(pageTransitionScreen);
 
@@ -25,12 +26,11 @@ const useNavigateWithPageTransition = () => {
       for (let i = 0; i < strips; i++) {
         const stripEl = document.createElement("div");
 
-        stripEl.style.width = `${stripWidth}vw`;
         stripEl.style.height = "0";
-        stripEl.style.position = "absolute";
-        stripEl.style.top = "0";
-        stripEl.style.left = `${i * stripWidth}vw`;
-        stripEl.style.backgroundColor = stripColor;
+      stripEl.style.position = "absolute";
+      stripEl.style.width = `calc(${stripWidth}vw + 1px)`;
+      stripEl.style.left = `${i * stripWidth}vw`;
+      stripEl.style.backgroundColor = stripColor;
 
         stripsElement.push(stripEl);
         pageTransitionScreen.appendChild(stripEl);

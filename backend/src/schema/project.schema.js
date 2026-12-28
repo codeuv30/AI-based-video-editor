@@ -47,7 +47,7 @@ const projectSchema = new mongoose.Schema(
     },
     thumbnail: {
       type: String,
-      default: CONFIG.BACKEND_URL
+      default: CONFIG.BACKEND_URL + "/default_project_image.png"
     },
     assets: {
       type: [assetSchema],
