@@ -4,21 +4,11 @@ import {
   downloadVideo,
   editVideo,
   getVideoStatus,
-  uploadVideo,
 } from "../controllers/video.controller.js";
 import { authenticateUser } from "../middlewares/user.middlewares.js";
 import { uploadVideoMiddleware } from "../middlewares/video.middlewares.js";
 
 const router = Router();
-
-/**
- * Upload a video for AI-based editing.
- * @route POST /api/v1/videos/upload
- * @method POST
- * @body {FormData} video - The video file to upload.
- * @returns {Object} Uploaded video details and video ID.
- */
-router.post("/upload", authenticateUser, uploadVideoMiddleware, uploadVideo);
 
 /**
  * Analyze the uploaded video using AI.

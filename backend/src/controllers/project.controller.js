@@ -9,6 +9,8 @@ import {
 import { getResolution } from "../utils/video.util.js";
 import { fetchProjectById } from "../dao/project.dao.js";
 import { formatZodErrors } from "../utils/validation.util.js";
+import { uploadAssetService } from "../services/upload.service.js";
+import { getAssetType } from "../utils/project.util.js";
 
 export const createProject = async (req, res) => {
   try {
@@ -275,6 +277,142 @@ export const deleteProject = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Project Deleted!",
+    });
+  } catch (error) {
+    console.log(error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
+    });
+  }
+};
+
+export const uploadAsset = async (req, res) => {
+  try {
+    const projectId = req.params.projectId;
+    const userId = req.user.id;
+
+    const project = await fetchProjectById(userId, projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found!",
+        errors: {
+          common: "The requested project does not exist or is not accessible.",
+        },
+      });
+    }
+
+    const result = await uploadAssetService(req.file.buffer);
+    const assetType = getAssetType(result);
+
+    let metadata;
+
+    if (assetType === "video") {
+      metadata = {
+        originalName: req.file.originalname,
+        type: assetType,
+        fileUrl: result.secure_url,
+        publicId: result.public_id,
+        mimeType: req.file.mimetype,
+        fileSize: result.bytes,
+        duration: result.duration,
+        sourceFps: result.frame_rate,
+        width: result.width,
+        height: result.height,
+      };
+    }
+
+    if (assetType === "audio") {
+      metadata = {
+        originalName: req.file.originalname,
+        type: assetType,
+        fileUrl: result.secure_url,
+        publicId: result.public_id,
+        mimeType: req.file.mimetype,
+        fileSize: result.bytes,
+        duration: result.duration,
+      };
+    }
+
+    if (assetType === "image") {
+      metadata = {
+        originalName: req.file.originalname,
+        type: assetType,
+        fileUrl: result.secure_url,
+        publicId: result.public_id,
+        mimeType: req.file.mimetype,
+        fileSize: result.bytes,
+        width: result.width,
+        height: result.height,
+      };
+    }
+
+    project.assets.push(metadata);
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Asset Added!",
+      project,
+    });
+  } catch (error) {
+    console.log(error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error!",
+      errors: {
+        common: "An unexpected error occurred. Please try again later.",
+      },
+    });
+  }
+};
+
+export const deleteAsset = async (req, res) => {
+  try {
+    const projectId = req.params.projectId;
+    const assetId = req.params.assetId;
+    const userId = req.user.id;
+
+    const project = await fetchProjectById(userId, projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found!",
+        errors: {
+          common: "The requested project does not exist or is not accessible.",
+        },
+      });
+    }
+
+    const index = project.assets.findIndex(
+      (asset) => asset._id.toString() === assetId,
+    );
+
+    if (index === -1) {
+      return res.status(400).json({
+        success: false,
+        message: "Asset not found!",
+        errors: {
+          common: "The requested asset does not exist.",
+        },
+      });
+    }
+
+    project.assets.splice(index, 1);
+    await project.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Asset Deleted!",
+      project
     });
   } catch (error) {
     console.log(error.message);

@@ -4,7 +4,7 @@ const assetSchema = new mongoose.Schema({
   originalName: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
   },
   type: {
     type: String,
@@ -19,14 +19,30 @@ const assetSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  mimeType: String,
-  fileSize: Number,
-
-  // Video metadata
-  duration: Number,
-  sourceFps: Number,
-  width: Number,
-  height: Number,
+  mimeType: {
+    type: String,
+    required: true,
+  },
+  fileSize: {
+    type: Number,
+    min: 0,
+  },
+  duration: {
+    type: Number,
+    min: 0,
+  },
+  sourceFps: {
+    type: Number,
+    min: 0,
+  },
+  width: {
+    type: Number,
+    min: 1,
+  },
+  height: {
+    type: Number,
+    min: 1,
+  },
 
   // Optional preview image
   thumbnail: String,

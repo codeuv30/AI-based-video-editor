@@ -1,0 +1,23 @@
+{
+  asset_id: '5822e92eb92d1f308802c3514c97bce9',
+  public_id: 'pwouhbn8ib0gkyvk9vhe',
+  version: 1798446022,
+  version_id: '224df15f9a47689ec16068796975dd25',
+  signature: '8605ccbad06c128a0cb35fa623d1e8d4177fd737',
+  width: 1080,
+  height: 403,
+  format: 'jpg',
+  resource_type: 'image',
+  created_at: '2026-12-28T08:20:22Z',
+  tags: [],
+  bytes: 356258,
+  type: 'upload',
+  etag: '07ee4066b76644887123047fd243f73a',
+  placeholder: false,
+  url: 'http://res.cloudinary.com/cv9vnnau/image/upload/v1798446022/pwouhbn8ib0gkyvk9vhe.jpg',
+  secure_url: 'https://res.cloudinary.com/cv9vnnau/image/upload/v1798446022/pwouhbn8ib0gkyvk9vhe.jpg',
+  asset_folder: '',
+  display_name: 'pwouhbn8ib0gkyvk9vhe',
+  original_filename: 'file',
+  api_key: '944729936366767'
+}
