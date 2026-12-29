@@ -1,10 +1,12 @@
 import { Router } from "express";
 import {
+  createClip,
   createProject,
   deleteAsset,
   deleteProject,
   getAllProjects,
   getProjectById,
+  updateClip,
   updateProject,
   uploadAsset,
 } from "../controllers/project.controller.js";
@@ -76,10 +78,43 @@ router.post(
  * @param {string} assetId - ID of the asset to delete.
  * @returns {Object} Updated project with the asset removed.
  */
-router.delete(
-  "/:projectId/assets/:assetId",
+router.delete("/:projectId/assets/:assetId", authenticateUser, deleteAsset);
+
+/**
+ * @route POST /api/v1/projects/:projectId/tracks/:trackId/clips
+ * @description Creates a timeline clip inside a project's track using an existing asset.
+ * @access Private
+ * @param {string} projectId - ID of the project containing the track.
+ * @param {string} trackId - ID of the track where the clip will be placed.
+ * @body {string} assetId - ID of the uploaded asset to use.
+ * @body {number} timelineStart - Position where the clip starts on the timeline (seconds).
+ * @body {number} sourceStart - Starting point within the original media (seconds).
+ * @body {number} sourceEnd - Ending point within the original media (seconds).
+ * @body {number} playbackRate - Playback speed of the clip (1 = normal speed).
+ * @returns {Object} Updated project containing the newly created timeline clip.
+ */
+router.post("/:projectId/tracks/:trackId/clips", authenticateUser, createClip);
+
+/**
+ * @desc    Update an existing clip in a project's track
+ * @route   PATCH /:projectId/tracks/:trackId/clips/:clipId
+ * @access  Private
+ */
+router.patch(
+  "/:projectId/tracks/:trackId/clips/:clipId",
   authenticateUser,
-  deleteAsset,
+  updateClip,
+);
+
+/**
+ * @desc    Delete an existing clip in a project's track
+ * @route   DELETE /:projectId/tracks/:trackId/clips/:clipId
+ * @access  Private
+ */
+router.delete(
+  "/:projectId/tracks/:trackId/clips/:clipId",
+  authenticateUser,
+  updateClip,
 );
 
 export default router;

@@ -47,7 +47,7 @@ const projectSchema = new mongoose.Schema(
     },
     thumbnail: {
       type: String,
-      default: CONFIG.BACKEND_URL + "/default_project_image.png"
+      default: CONFIG.BACKEND_URL + "/default_project_image.png",
     },
     assets: {
       type: [assetSchema],
@@ -55,8 +55,39 @@ const projectSchema = new mongoose.Schema(
     },
     tracks: {
       type: [trackSchema],
-      default: [],
-    },
+      default: () => [
+        {
+          name: "Text",
+          type: "text",
+          order: 5,
+          clips: [],
+        },
+        {
+          name: "Graphics",
+          type: "graphics",
+          order: 4,
+          clips: [],
+        },
+        {
+          name: "Video 2",
+          type: "video",
+          order: 3,
+          clips: [],
+        },
+        {
+          name: "Video 1",
+          type: "video",
+          order: 2,
+          clips: [],
+        },
+        {
+          name: "Audio",
+          type: "audio",
+          order: 1,
+          clips: [],
+        },
+      ],
+    },  
     duration: {
       type: Number,
       default: 0,
