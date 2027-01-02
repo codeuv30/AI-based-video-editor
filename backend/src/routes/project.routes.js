@@ -3,6 +3,7 @@ import {
   createClip,
   createProject,
   deleteAsset,
+  deleteClip,
   deleteProject,
   getAllProjects,
   getProjectById,
@@ -114,7 +115,7 @@ router.patch(
 router.delete(
   "/:projectId/tracks/:trackId/clips/:clipId",
   authenticateUser,
-  updateClip,
+  deleteClip,
 );
 
 export default router;

@@ -1,23 +1,34 @@
 import projectModel from "../schema/project.schema.js";
 import {
   aspectRatioValidator,
+  audioClipEditableFields,
   createClipValidator,
   fpsValidator,
+  imageClipEditableFields,
   nameValidator,
   projectValidator,
   resolutionValidator,
   textClipEditableFields,
   updateClipValidator,
+  videoClipEditableFields,
 } from "../validators/project.validator.js";
 import { getResolution } from "../utils/video.util.js";
 import { fetchProjectById } from "../dao/project.dao.js";
 import { formatZodErrors } from "../utils/validation.util.js";
 import { uploadAssetService } from "../services/upload.service.js";
-import { getAssetType } from "../utils/project.util.js";
+import {
+  getAssetType,
+  getClipDuration,
+  getClipEnd,
+  getTrackEnd,
+  reorderClipOnTrack,
+  shiftClipsAfter,
+  recalculateProjectDuration,
+  EPSILON,
+} from "../utils/project.util.js";
 import cloudinary from "../config/cloudinary.config.js";
 import mongoose from "mongoose";
 import clipSchema from "../schema/clip.schema.js";
-import { formatError } from "zod";
 
 export const createProject = async (req, res) => {
   try {
@@ -456,11 +467,10 @@ export const deleteAsset = async (req, res) => {
 
 export const createClip = async (req, res) => {
   try {
-    const projectId = req.params.projectId;
-    const trackId = req.params.trackId;
+    const { projectId, trackId } = req.params;
     const userId = req.user.id;
 
-    // 1. Validate clip data
+    // 1. Validate request body.
     const validation = createClipValidator.safeParse(req.body);
 
     if (!validation.success) {
@@ -471,9 +481,30 @@ export const createClip = async (req, res) => {
       });
     }
 
-    const clipData = validation.data;
+    // 2. Validate IDs.
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Project ID!",
+        errors: {
+          projectId: "Please provide a valid Project ID.",
+        },
+      });
+    }
 
-    // 2. Fetch project belonging to the user
+    if (!mongoose.Types.ObjectId.isValid(trackId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Track ID!",
+        errors: {
+          trackId: "Please provide a valid Track ID.",
+        },
+      });
+    }
+
+    const clipData = { ...validation.data };
+
+    // 3. Fetch the user's project.
     const project = await fetchProjectById(userId, projectId);
 
     if (!project) {
@@ -486,18 +517,7 @@ export const createClip = async (req, res) => {
       });
     }
 
-    // 3. Validate track ID
-    if (!mongoose.Types.ObjectId.isValid(trackId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Track ID!",
-        errors: {
-          trackId: "Please provide a valid Track ID.",
-        },
-      });
-    }
-
-    // 4. Find track inside the project
+    // 4. Find track.
     const track = project.tracks.id(trackId);
 
     if (!track) {
@@ -510,7 +530,7 @@ export const createClip = async (req, res) => {
       });
     }
 
-    // 5. Handle text clips
+    // 5. Validate text clip.
     if (clipData.kind === "text") {
       if (track.type !== "text") {
         return res.status(400).json({
@@ -523,9 +543,8 @@ export const createClip = async (req, res) => {
       }
     }
 
-    // 6. Handle media clips
+    // 6. Validate media clip.
     if (clipData.kind === "media") {
-      // Find embedded asset using its subdocument ID
       const asset = project.assets.id(clipData.assetId);
 
       if (!asset) {
@@ -538,7 +557,6 @@ export const createClip = async (req, res) => {
         });
       }
 
-      // Check whether asset type matches track type
       const compatibleTrackTypes = {
         video: "video",
         audio: "audio",
@@ -557,7 +575,7 @@ export const createClip = async (req, res) => {
 
       // IMAGE
       if (asset.type === "image") {
-        if (!clipData.duration) {
+        if (clipData.duration === undefined) {
           return res.status(400).json({
             success: false,
             message: "Image duration is required!",
@@ -593,21 +611,21 @@ export const createClip = async (req, res) => {
 
       // VIDEO AND AUDIO
       if (asset.type === "video" || asset.type === "audio") {
-        if (clipData.sourceEnd === undefined) {
+        const sourceStart = clipData.sourceStart ?? 0;
+        const sourceEnd = clipData.sourceEnd;
+        const playbackRate = clipData.playbackRate ?? 1;
+
+        if (!Number.isFinite(sourceEnd) || sourceEnd <= sourceStart) {
           return res.status(400).json({
             success: false,
-            message: "Source End is required!",
+            message: "Invalid source range!",
             errors: {
-              sourceEnd: "Please provide the ending point of the source media.",
+              sourceEnd: "Source End must be greater than Source Start.",
             },
           });
         }
 
-        // Ensure sourceEnd does not exceed original media duration
-        if (
-          typeof asset.duration === "number" &&
-          clipData.sourceEnd > asset.duration
-        ) {
+        if (Number.isFinite(asset.duration) && sourceEnd > asset.duration) {
           return res.status(400).json({
             success: false,
             message: "Invalid source range!",
@@ -618,26 +636,24 @@ export const createClip = async (req, res) => {
           });
         }
 
-        // Calculate final timeline duration
-        clipData.duration =
-          (clipData.sourceEnd - clipData.sourceStart) / clipData.playbackRate;
+        // Calculate timeline duration.
+        clipData.duration = (sourceEnd - sourceStart) / playbackRate;
       }
-
-      // Audio does not require visual transform
     }
 
-    // 7. Add clip to track
+    // 7. Every new clip starts at the current track end.
+    clipData.timelineStart = getTrackEnd(project, trackId);
+
+    // 8. Add clip.
     track.clips.push(clipData);
 
-    // 8. Update project duration
-    const createdClip = track.clips[track.clips.length - 1];
+    // 9. Recalculate project duration.
+    project.duration = recalculateProjectDuration(project);
 
-    const clipEnd = createdClip.timelineStart + createdClip.duration;
-
-    project.duration = Math.max(project.duration, clipEnd);
-
-    // 9. Save project
+    // 10. Save project.
     await project.save();
+
+    const createdClip = track.clips[track.clips.length - 1];
 
     return res.status(201).json({
       success: true,
@@ -653,7 +669,7 @@ export const createClip = async (req, res) => {
       success: false,
       message: "Internal Server Error!",
       errors: {
-        common: error.message,
+        common: "An unexpected error occurred.",
       },
     });
   }
@@ -664,10 +680,7 @@ export const updateClip = async (req, res) => {
     const { projectId, trackId, clipId } = req.params;
     const userId = req.user.id;
 
-    // -----------------------------------------
-    // 1. Validate request body
-    // -----------------------------------------
-
+    // 1. Validate request body.
     const validation = updateClipValidator.safeParse(req.body);
 
     if (!validation.success) {
@@ -680,9 +693,16 @@ export const updateClip = async (req, res) => {
 
     const updates = validation.data;
 
-    // -----------------------------------------
-    // 2. Validate IDs
-    // -----------------------------------------
+    // 2. Validate IDs.
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Project ID!",
+        errors: {
+          projectId: "Please provide a valid Project ID.",
+        },
+      });
+    }
 
     if (!mongoose.Types.ObjectId.isValid(trackId)) {
       return res.status(400).json({
@@ -704,10 +724,7 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 3. Fetch project
-    // -----------------------------------------
-
+    // 3. Fetch project.
     const project = await fetchProjectById(userId, projectId);
 
     if (!project) {
@@ -720,10 +737,7 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 4. Find track
-    // -----------------------------------------
-
+    // 4. Find track.
     const track = project.tracks.id(trackId);
 
     if (!track) {
@@ -736,10 +750,7 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 5. Find clip
-    // -----------------------------------------
-
+    // 5. Find clip.
     const clip = track.clips.id(clipId);
 
     if (!clip) {
@@ -752,12 +763,8 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 6. Determine editable fields
-    // -----------------------------------------
-
+    // 6. Determine clip type and editable fields.
     let editableFields = [];
-
     let asset = null;
 
     if (clip.kind === "text") {
@@ -773,7 +780,6 @@ export const updateClip = async (req, res) => {
 
       editableFields = textClipEditableFields;
     } else if (clip.kind === "media") {
-      // Find the original embedded asset
       asset = project.assets.id(clip.assetId);
 
       if (!asset) {
@@ -803,7 +809,6 @@ export const updateClip = async (req, res) => {
         });
       }
 
-      // Select editable fields based on actual asset type
       switch (asset.type) {
         case "image":
           editableFields = imageClipEditableFields;
@@ -836,11 +841,7 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 7. Check whether requested fields
-    //    are editable for this clip type
-    // -----------------------------------------
-
+    // 7. Reject fields that cannot be edited for this clip type.
     const invalidFields = Object.keys(updates).filter(
       (field) => !editableFields.includes(field),
     );
@@ -855,10 +856,12 @@ export const updateClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 8. Validate visual transform
-    // -----------------------------------------
+    // Capture the old timeline values BEFORE making changes.
+    const oldClipStart = clip.timelineStart;
+    const oldClipDuration = getClipDuration(project, trackId, clipId);
+    const oldClipEnd = oldClipStart + oldClipDuration;
 
+    // 8. Validate visual transform.
     const needsTransform =
       clip.kind === "text" ||
       asset?.type === "image" ||
@@ -889,12 +892,12 @@ export const updateClip = async (req, res) => {
       }
     }
 
-    // -----------------------------------------
-    // 9. Validate image and text duration
-    // -----------------------------------------
+    // 9. Calculate the proposed timeline duration.
+    let nextDuration;
 
+    // TEXT AND IMAGE
     if (clip.kind === "text" || asset?.type === "image") {
-      const nextDuration = updates.duration ?? clip.duration;
+      nextDuration = updates.duration ?? clip.duration;
 
       if (!Number.isFinite(nextDuration) || nextDuration <= 0) {
         return res.status(400).json({
@@ -907,13 +910,7 @@ export const updateClip = async (req, res) => {
       }
     }
 
-    // -----------------------------------------
-    // 10. Validate and calculate video/audio
-    //     duration using the source range
-    // -----------------------------------------
-
-    let calculatedDuration;
-
+    // VIDEO AND AUDIO
     if (asset?.type === "video" || asset?.type === "audio") {
       const sourceStart = updates.sourceStart ?? clip.sourceStart ?? 0;
 
@@ -950,8 +947,7 @@ export const updateClip = async (req, res) => {
         });
       }
 
-      // Source range cannot exceed original asset duration
-      if (typeof asset.duration === "number" && sourceEnd > asset.duration) {
+      if (Number.isFinite(asset.duration) && sourceEnd > asset.duration) {
         return res.status(400).json({
           success: false,
           message: "Invalid source range!",
@@ -961,32 +957,23 @@ export const updateClip = async (req, res) => {
         });
       }
 
-      calculatedDuration = (sourceEnd - sourceStart) / playbackRate;
+      nextDuration = (sourceEnd - sourceStart) / playbackRate;
     }
 
-    // -----------------------------------------
-    // 11. Apply nested object updates
-    // -----------------------------------------
-
+    // 10. Apply nested object updates.
     const nestedFields = ["style", "transform", "background"];
 
     nestedFields.forEach((field) => {
       if (updates[field] !== undefined) {
         Object.entries(updates[field]).forEach(([key, value]) => {
-          // Update only the provided nested property.
           clip.set(`${field}.${key}`, value);
         });
       }
     });
 
-    // -----------------------------------------
-    // 12. Apply normal field updates
-    // -----------------------------------------
-
+    // 11. Apply normal field updates.
     const normalFields = [
       "content",
-      "timelineStart",
-      "duration",
       "sourceStart",
       "sourceEnd",
       "playbackRate",
@@ -998,53 +985,37 @@ export const updateClip = async (req, res) => {
       }
     });
 
-    // -----------------------------------------
-    // 13. Set calculated duration
-    //     for video and audio clips
-    // -----------------------------------------
+    // Store the newly calculated timeline duration.
+    clip.duration = nextDuration;
 
-    if (calculatedDuration !== undefined) {
-      clip.duration = calculatedDuration;
+    // 12. Handle moving OR resizing.
+    if (updates.timelineStart !== undefined) {
+      // Moving: reorder the clip and recalculate every start.
+      reorderClipOnTrack(project, trackId, clipId, updates.timelineStart);
+    } else {
+      // Resizing: shift subsequent clips by the duration difference.
+      const durationDelta = nextDuration - oldClipDuration;
+
+      shiftClipsAfter(project, trackId, clipId, oldClipEnd, durationDelta);
     }
 
-    // -----------------------------------------
-    // 14. Recalculate entire project duration
-    // -----------------------------------------
+    // 13. Recalculate project duration.
+    project.duration = recalculateProjectDuration(project);
 
-    let projectDuration = 0;
-
-    for (const currentTrack of project.tracks) {
-      for (const currentClip of currentTrack.clips) {
-        const clipEnd = currentClip.timelineStart + currentClip.duration;
-
-        if (clipEnd > projectDuration) {
-          projectDuration = clipEnd;
-        }
-      }
-    }
-
-    project.duration = projectDuration;
-
-    // -----------------------------------------
-    // 15. Save project
-    // -----------------------------------------
-
+    // 14. Save.
     await project.save();
 
     return res.status(200).json({
       success: true,
       message: "Clip updated successfully!",
-      data: {
-        clip,
-        projectDuration: project.duration,
-      },
+      project,
     });
   } catch (error) {
     console.error("Update Clip Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Internal server error!",
+      message: "Internal Server Error!",
       errors: {
         common: "An unexpected error occurred. Please try again later.",
       },
@@ -1057,6 +1028,38 @@ export const deleteClip = async (req, res) => {
     const { projectId, trackId, clipId } = req.params;
     const userId = req.user.id;
 
+    // 1. Validate IDs.
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Project ID!",
+        errors: {
+          projectId: "Please provide a valid Project ID.",
+        },
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(trackId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Track ID!",
+        errors: {
+          trackId: "Please provide a valid Track ID.",
+        },
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(clipId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Clip ID!",
+        errors: {
+          clipId: "Please provide a valid Clip ID.",
+        },
+      });
+    }
+
+    // 2. Fetch project.
     const project = await fetchProjectById(userId, projectId);
 
     if (!project) {
@@ -1069,10 +1072,7 @@ export const deleteClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 4. Find track
-    // -----------------------------------------
-
+    // 3. Find track.
     const track = project.tracks.id(trackId);
 
     if (!track) {
@@ -1085,10 +1085,7 @@ export const deleteClip = async (req, res) => {
       });
     }
 
-    // -----------------------------------------
-    // 5. Find clip
-    // -----------------------------------------
-
+    // 4. Find clip.
     const clip = track.clips.id(clipId);
 
     if (!clip) {
@@ -1101,22 +1098,55 @@ export const deleteClip = async (req, res) => {
       });
     }
 
+    // 5. Verify media asset exists.
+    if (clip.kind === "media") {
+      const asset = project.assets.id(clip.assetId);
+
+      if (!asset) {
+        return res.status(404).json({
+          success: false,
+          message: "Asset not found!",
+          errors: {
+            assetId: "The asset associated with this clip was not found.",
+          },
+        });
+      }
+    }
+
+    // 6. Capture values BEFORE deleting the clip.
+    const deletedClipDuration = getClipDuration(project, trackId, clipId);
+
+    const deletedClipEnd = clip.timelineStart + deletedClipDuration;
+
+    // 7. Delete selected clip.
     clip.deleteOne();
+
+    // 8. Ripple delete on this track only.
+    track.clips.forEach((remainingClip) => {
+      if (remainingClip.timelineStart >= deletedClipEnd - EPSILON) {
+        remainingClip.timelineStart -= deletedClipDuration;
+      }
+    });
+
+    // 9. Recalculate project duration across all tracks.
+    project.duration = recalculateProjectDuration(project);
+
+    // 10. Save.
     await project.save();
 
     return res.status(200).json({
       success: true,
-      message: "Deleted the clip",
-      project
+      message: "Clip deleted successfully!",
+      project,
     });
   } catch (error) {
-    console.error("Create Clip Error:", error);
+    console.error("Delete Clip Error:", error);
 
     return res.status(500).json({
       success: false,
       message: "Internal Server Error!",
       errors: {
-        common: error.message,
+        common: "An unexpected error occurred. Please try again later.",
       },
     });
   }
