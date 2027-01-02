@@ -658,9 +658,7 @@ export const createClip = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Clip created successfully!",
-      data: {
-        clip: createdClip,
-      },
+      project,
     });
   } catch (error) {
     console.error("Create Clip Error:", error);

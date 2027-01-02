@@ -1,0 +1,2 @@
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 50; }
+.toast { display: flex; align-items: flex-start; gap: 10px; max-width: 340px; padding: 12px 14px; background: #fff; color: #b3362d; border: 1px solid #f1c6c2; border-left: 4px solid #b3362d; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); font-size: 13px; }
